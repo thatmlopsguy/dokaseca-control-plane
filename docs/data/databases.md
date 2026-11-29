@@ -20,6 +20,8 @@ Each service has:
 
 | Service        | Database            | Username            | Default Password        | Connection String                                   |
 |----------------|---------------------|---------------------|-------------------------|-----------------------------------------------------|
+| Gitea          | gitea               | gitea_user          | gitea_password          | jdbc:postgresql://postgres:5432/gitea               |
+| Forgejo        | forgejo             | forgejo_user        | forgejo_password        | jdbc:postgresql://postgres:5432/forgejo             |
 | OpenBao        | openbao             | openbao_user        | openbao_password        | jdbc:postgresql://postgres:5432/openbao             |
 | Keycloak       | keycloak            | keycloak_user       | keycloak_password       | jdbc:postgresql://postgres:5432/keycloak            |
 | OpenFGA        | openfga             | openfga_user        | openfga_password        | jdbc:postgresql://postgres:5432/openfga             |

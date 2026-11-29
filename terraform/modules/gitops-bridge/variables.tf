@@ -12,11 +12,22 @@ variable "environment" {
 variable "region" {
   description = "region of the kubernetes cluster"
   type        = string
-  default     = "local"
+  default     = "us-east"
 
   validation {
-    condition     = contains(["local", "eu", "apac", "us"], lower(var.region))
-    error_message = "Invalid environment. Must be one of 'local', 'eu', 'apac' or 'us'."
+    condition     = contains(["eu-west", "apac", "us-east"], lower(var.region))
+    error_message = "Invalid environment. Must be one of 'eu-west', 'apac' or 'us-east'."
+  }
+}
+
+variable "cloud_provider" {
+  description = "Cloud provider to deploy infrastructure to"
+  type        = string
+  default     = "onprem"
+
+  validation {
+    condition     = contains(["onprem", "aws", "azure", "gcp"], lower(var.cloud_provider))
+    error_message = "Invalid cloud provider. Must be one of 'onprem', 'aws', 'azure' or 'gcp'."
   }
 }
 

@@ -9,14 +9,25 @@ variable "environment" {
   }
 }
 
+variable "cloud_provider" {
+  description = "Cloud provider to deploy infrastructure to"
+  type        = string
+  default     = "onprem"
+
+  validation {
+    condition     = contains(["onprem", "aws", "azure", "gcp"], lower(var.cloud_provider))
+    error_message = "Invalid cloud provider. Must be one of 'onprem', 'aws', 'azure' or 'gcp'."
+  }
+}
+
 variable "region" {
   description = "region of the kubernetes cluster"
   type        = string
-  default     = "local"
+  default     = "us-east"
 
   validation {
-    condition     = contains(["local", "eu", "apac", "us"], lower(var.region))
-    error_message = "Invalid environment. Must be one of 'local', 'eu', 'apac' or 'us'."
+    condition     = contains(["eu-west", "apac", "us-east"], lower(var.region))
+    error_message = "Invalid environment. Must be one of 'eu-west', 'apac' or 'us-east'."
   }
 }
 
@@ -97,17 +108,6 @@ variable "kubernetes_cni" {
 variable "kubernetes_cni_version" {
   description = "Version of the CNI plugin to use"
   type        = string
-}
-
-variable "cloud_provider" {
-  description = "Cloud provider to deploy infrastructure to"
-  type        = string
-  default     = "local"
-
-  validation {
-    condition     = contains(["local", "aws", "azure", "gcp"], lower(var.cloud_provider))
-    error_message = "Invalid cloud provider. Must be one of 'local', 'aws', 'azure' or 'gcp'."
-  }
 }
 
 variable "enable_gateway_api" {
@@ -194,6 +194,22 @@ variable "teams" {
     team-b = "true"
     team-c = "false" # Example team, set to false to not deploy workloads
   }
+}
+
+variable "addon_ring" {
+  description = "Addon ring to use for the cluster"
+  type        = string
+  default     = "dev"
+
+  # Valid addon rings:
+  # dev,
+  # stg-aws, stg-azure, stg-gcp, stg-onprem,
+  # prod-canary
+  # prod-aws, prod-aws-canary, prod-aws-us-east, prod-aws-eu-west, prod-aws-apac
+  # prod-azure, prod-azure-canary, prod-azure-us-east, prod-azure-eu-west, prod-azure-apac
+  # prod-gcp, prod-gcp-canary, prod-gcp-us-east, prod-gcp-eu-west, prod-gcp-apac
+  # prod-onprem, prod-onprem-canary, prod-onprem-us-east, prod-onprem-eu-west, prod-onprem-apac
+  # see files: 'inventory/rings/{{metadata.labels.addon_ring}}.yaml' for the definition of each addon ring
 }
 
 variable "addons" {

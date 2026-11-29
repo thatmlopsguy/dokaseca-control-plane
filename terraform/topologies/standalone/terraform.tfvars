@@ -1,15 +1,15 @@
 environment                 = "dev"
-region                      = "local"
+region                      = "us-east"
 cluster_type                = "stable"
-cluster_name                = "standalone"
+cluster_name                = "standalone-dev-us-east-onprem" # to match the format standalone-<environment>-<region>-<cloud_provider>
 domain_name                 = "dokaseca.local"
-cloud_provider              = "local"
+cloud_provider              = "onprem"
 kubernetes_distro           = "kind"   # options: kind, vind
 kubernetes_version          = "1.37.0" # https://hub.docker.com/r/kindest/node/tags
 kubernetes_cni              = "cilium" # options: default, calico, cilium, flannel, istio
 kubernetes_cni_version      = "1.20.5" # https://artifacthub.io/packages/helm/cilium/cilium
 enable_vault                = false
-enable_gateway_api          = true
+enable_gateway_api          = false
 gateway_api_release_version = "v1.6.3" # https://github.com/kubernetes-sigs/gateway-api/releases
 gitops_controller           = "argocd" # options: argocd, fluxcd
 gitops_org                  = "https://github.com/thatmlopsguy"
@@ -22,13 +22,14 @@ teams = {
 # Addons
 gitops_addons_repo     = "dokaseca-addons"
 gitops_addons_basepath = "argocd"
-gitops_addons_path     = "appsets"
+gitops_addons_path     = ""
 gitops_addons_revision = "main"
 argocd_chart_version   = "10.18.2" # https://artifacthub.io/packages/helm/argo/argo-cd
 argocd_files_config = {
   load_addons    = true
   load_workloads = false
 }
+addon_ring = "dev" # from - path: 'inventory/rings/{{metadata.labels.addon_ring}}.yaml'
 addons = {
   # git forge
   enable_gitea   = false # TODO see https://gitea.io/
@@ -55,13 +56,13 @@ addons = {
   enable_komoplane          = false
   enable_altinity_dashboard = false
   enable_dapr_dashboard     = false
-  enable_velero_ui          = false
+  enable_velero_ui          = true
   enable_ocm_dashboard      = false
   enable_falcosidekick      = false
   enable_policy_reporter    = false
   enable_kiali              = false
   enable_kafbat_ui          = false
-  enable_radar              = true # TODO
+  enable_radar              = false # TODO
   # infrastructure
   enable_atlantis  = false
   enable_semaphore = false
@@ -83,7 +84,7 @@ addons = {
   enable_argo_cd_agent = false # TODO
   enable_argo_rollouts = false
   enable_argo_events   = false
-  enable_kokumi        = true # TODO see https://kokumi.dev/
+  enable_kokumi        = false # TODO see https://kokumi.dev/
   # developer experience
   enable_open_feature = false # feature flags
   enable_openfunction = false
@@ -217,7 +218,7 @@ addons = {
   enable_reflector                = false
   enable_k8s_replicator           = false
   enable_kured                    = false
-  enable_eraser                   = false
+  enable_eraser                   = true
   enable_k8s_image_swapper        = false # TODO see https://github.com/estahn/k8s-image-swapper
   enable_spegel                   = false
   enable_harbor_container_webhook = false
@@ -291,6 +292,7 @@ addons = {
   enable_gateway_class             = true
   enable_kro_rgds                  = false
   enable_kyverno_internal_policies = false
+  enable_kargo_addon_pipelines     = true
   # enterprise
   enable_portkey_gateway = false
 }

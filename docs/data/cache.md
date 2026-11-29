@@ -25,3 +25,5 @@ Some addons (for example, `langfuse`) may use Redis/Valkey for pub/sub, ephemera
 | Uptrace       | Caching and lightweight coordination for distributed tracing and observability     |
 | Feast         | Caching and lightweight coordination for feature store operations                  |
 | Falcosidekick | Caching and lightweight coordination for Falco alert processing and forwarding     |
+| Gitea         | Caching and session storage for improved performance and user experience           |
+| Forgejo       | Caching and session storage for improved performance and user experience           |

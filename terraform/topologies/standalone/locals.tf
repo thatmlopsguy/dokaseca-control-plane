@@ -7,6 +7,7 @@ locals {
   domain       = var.domain_name
   cluster_type = var.cluster_type
   cluster_name = var.cluster_name
+  addon_ring   = var.addon_ring
 
   kubernetes_distro  = var.kubernetes_distro
   kubernetes_version = var.kubernetes_version
@@ -38,6 +39,7 @@ locals {
     domain       = local.domain
     cluster_type = local.cluster_type
     cluster_name = local.cluster_name
+    addon_ring   = local.addon_ring
   }, var.teams)
 
 
@@ -344,6 +346,7 @@ locals {
     enable_kro_rgds                  = try(var.addons.enable_kro_rgds, false)
     enable_kyverno_internal_policies = try(var.addons.enable_kyverno_internal_policies, false)
     enable_crossplane_compositions   = try(var.addons.enable_crossplane_compositions, false)
+    enable_kargo_addon_pipelines     = try(var.addons.enable_kargo_addon_pipelines, false)
   }
 
   addons = merge(

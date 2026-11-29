@@ -74,6 +74,7 @@ module "gitops_bridge" {
   # Pass required variables here
   environment = var.environment
   region      = var.region
+  cloud_provider = var.cloud_provider
 
   cluster = {
     cluster_name = var.cluster_name

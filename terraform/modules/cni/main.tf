@@ -21,7 +21,10 @@ module "cilium" {
   source = "./cilium"
   count  = local.cni == "cilium" ? 1 : 0
 
-  helm_version = var.cni_version
+  helm_version    = var.cni_version
+  kubeconfig_path = var.kubeconfig_path
+  wait_timeout    = var.wait_timeout
+  wait_for_ready  = var.wait_for_ready
 }
 
 # # Flannel CNI

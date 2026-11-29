@@ -4,6 +4,8 @@
 -- Each user is granted all privileges on their respective database and the public schema
 -- The passwords used here are for demonstration purposes and should be changed in a production environment
 -- List of services with their corresponding databases and users:
+-- - Gitea: gitea, gitea_user
+-- - Forgejo: forgejo, forgejo_user
 -- - OpenBAO: openbao, openbao_user
 -- - Keycloak: keycloak, keycloak_user
 -- - DevLake: devlake, devlake_user
@@ -27,6 +29,20 @@
 -- - Grafana: grafana, grafana_user
 -- - Argo Workflows: argo_workflows, argo_workflows_user
 -- - Arize Phoenix: arize_phoenix, arize_phoenix_user
+
+-- Gitea database
+CREATE DATABASE gitea;
+CREATE USER gitea_user WITH PASSWORD 'gitea_password';
+GRANT ALL PRIVILEGES ON DATABASE gitea TO gitea_user;
+\c gitea
+GRANT ALL ON SCHEMA public TO gitea_user;
+
+-- Forgejo database
+CREATE DATABASE forgejo;
+CREATE USER forgejo_user WITH PASSWORD 'forgejo_password';
+GRANT ALL PRIVILEGES ON DATABASE forgejo TO forgejo_user;
+\c forgejo
+GRANT ALL ON SCHEMA public TO forgejo_user;
 
 -- OpenBAO database
 CREATE DATABASE openbao;

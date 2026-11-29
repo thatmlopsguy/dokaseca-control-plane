@@ -12,11 +12,11 @@ variable "environment" {
 variable "region" {
   description = "region of the kubernetes cluster"
   type        = string
-  default     = "local"
+  default     = "us-east"
 
   validation {
-    condition     = contains(["local", "eu", "apac", "us"], lower(var.region))
-    error_message = "Invalid environment. Must be one of 'local', 'eu', 'apac' or 'us'."
+    condition     = contains(["eu-west", "apac", "us-east"], lower(var.region))
+    error_message = "Invalid environment. Must be one of 'eu-west', 'apac' or 'us-east'."
   }
 }
 

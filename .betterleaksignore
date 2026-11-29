@@ -1,7 +1,13 @@
-b629a96a453d5d6220754e95c9fed13c6c8e7b1b:docker-compose.yml:generic-api-key:63
-0593b581c2b4587f2e8e077ea0e0013f2a56604d:environments/default/addons/kargo/values.yaml:generic-api-key:193
-0593b581c2b4587f2e8e077ea0e0013f2a56604d:kustomize/backstage/secret.yaml:kubernetes-secret-yaml:2
-237bba2323fbf1cb07032fb86969973c680a1c7f:environments/default/addons/kargo/values.yaml:generic-api-key:193
-9c58c9313dbb32f9434092d07050e0437bbccd02:kustomize/backstage/secret.yaml:kubernetes-secret-yaml:2
-76c8b41e75a1c0d864d9dd44b61bd93892d62047:examples/external-secrets/auth.yaml:kubernetes-secret-token-base64:7
-tests/test_langfuse.py:generic-api-key:10
+# Betterleaks v2 value fingerprints: SHA-256 of the detected secret value, one per line.
+# Lab-only placeholder/default credentials; not real secrets.
+
+# tests/test_langfuse.py - langfuse-secret-key (local test key)
+227df67803a1a36fdff0ccceef8f983bd3afa78aa7ac3420fdd6e17108bb2d7a
+# .secrets.example - REDIS_PASSWORD placeholder
+f62fb5d04a592c3ed7bf6f1f3b1f4e0f9e51dd7829030f8c776b31b811d1711b
+# .secrets.example - VALKEY_PASSWORD placeholder
+6ce972c184292040f1e6d25931123f3fbe0087a0d51b4bb358c274a5255a7cf2
+# .secrets.example - VALKEY_ADMIN_PASSWORD placeholder
+f302b458148507aee2f572dc4e9a030597e77246f4966bcad003660890d705d8
+# docker-compose.yml - valkey --requirepass lab default
+69c09d97436506ae55ac78580d2e53b8ad1d6babde4e3ce50755ab28c200651b

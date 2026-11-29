@@ -73,11 +73,15 @@ resource "helm_release" "argocd" {
 # ArgoCD Cluster
 ################################################################################
 locals {
-  cluster_name = try(var.cluster.cluster_name, "in-cluster")
-  environment  = try(var.cluster.environment, "dev")
+  cluster_name   = try(var.cluster.cluster_name, "in-cluster")
+  environment    = try(var.cluster.environment, "dev")
+  cloud_provider = try(var.cluster.cloud_provider, "onprem")
+  addon_ring   = try(var.cluster.addon_ring, "dev")
+
   argocd_labels = merge({
     cluster_name                     = local.cluster_name
     environment                      = local.environment
+    addon_ring                       = local.addon_ring
     enable_argocd                    = true
     "argocd.argoproj.io/secret-type" = "cluster"
     },

@@ -13,9 +13,9 @@
 ## - infra: Infrastructure dependencies (e.g., database, message broker, gateway)
 ## - optional: typically used for optional or internal services
 ## - database: database services (PostgreSQL, MySQL,MongoDB, ClickHouse)
-## - storage: object storage services (MinIO, rustfs)
+## - storage: object storage services (rustfs)
 ## - monitoring: monitoring stack (Prometheus, Grafana), dozzle
-## - messaging: messaging services (RabbitMQ, Redis)
+## - messaging: messaging services (RabbitMQ, Redis, Valkey)
 ## By default, only the 'infra' profile is active, which includes essential infrastructure services.
 ##
 ## To launch all services, use:
@@ -222,6 +222,28 @@ services:
       - database
     networks:
       - kind
+
+  # pgdog:
+  # https://docs.pgdog.dev/installation/
+  #
+  # pgbouncer:
+  #   image: pgbouncer/pgbouncer:1.25
+  #   container_name: pgbouncer
+  #   ports:
+  #     - "6432:6432"
+  #   environment:
+  #     DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+  #     POOL_MODE: transaction
+  #     MAX_CLIENT_CONN: 1000
+  #     DEFAULT_POOL_SIZE: 20
+  #     MIN_POOL_SIZE: 5
+  #     RESERVE_POOL_SIZE: 5
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - kind
+  #   restart: unless-stopped
 
   pgadmin:
     image: dpage/pgadmin4:9.19.0
@@ -599,6 +621,56 @@ services:
     networks:
       - kind
 
+  ## @param valkey In-memory data structure store used for caching, session management
+  ## and message brokering
+  ##
+  valkey:
+    image: valkey/valkey:9.2.0
+    container_name: valkey
+    ports:
+      - "6379:6379"
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:-valkey_password}
+    command: valkey-server --requirepass ${VALKEY_PASSWORD:-valkey_password}
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    profiles:
+      - infra
+      - messaging
+    networks:
+      - kind
+
+  valkey-admin:
+    image: valkey/valkey-admin:1.3.0
+    container_name: valkey-admin
+    ports:
+      - "6381:8080"
+    environment:
+      DEPLOYMENT_MODE: Web
+      VALKEY_ADMIN_PASSWORD: ${VALKEY_ADMIN_PASSWORD:-valkey_admin_password}
+      VALKEY_HOST: ${VALKEY_HOST:-valkey}
+      VALKEY_PORT: 6379
+      VALKEY_TLS: "false"
+      VALKEY_AUTH_TYPE: password
+      # --requirepass only configures the built-in "default" user
+      VALKEY_USERNAME: ${VALKEY_USERNAME:-default}
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:-valkey_password}
+    depends_on:
+      valkey:
+        condition: service_healthy
+    restart: unless-stopped
+    profiles:
+      - optional
+      - messaging
+    networks:
+      - kind
+
   ## @param rabbitmq Asynchronous message broker for inter-service communication
   ## - Includes optional plugins for dashboard, LDAP, shovel, etc.
   ##
@@ -646,6 +718,7 @@ services:
 volumes:
   vault-data:
   vault-logs:
+  valkey-data:
   openbao-data:
   openbao-logs:
   postgres-data:

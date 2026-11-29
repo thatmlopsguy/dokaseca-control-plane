@@ -9,6 +9,24 @@ variable "helm_version" {
   }
 }
 
+variable "kubeconfig_path" {
+  description = "Path to the kubeconfig file, used to wait for Cilium and the nodes to be ready"
+  type        = string
+  default     = ""
+}
+
+variable "wait_timeout" {
+  description = "Timeout for waiting for resources to be ready"
+  type        = string
+  default     = "300s"
+}
+
+variable "wait_for_ready" {
+  description = "Whether to wait for every Cilium agent and every node to be ready after deployment"
+  type        = bool
+  default     = true
+}
+
 variable "helm_repository" {
   description = "Helm Chart Repository URL"
   type        = string

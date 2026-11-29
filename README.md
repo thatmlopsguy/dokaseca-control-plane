@@ -266,6 +266,14 @@ sudo sysctl fs.inotify.max_user_watches=1048576
 sudo sysctl fs.inotify.max_user_instances=8192
 ```
 
+Optionally, you can make these changes permanent by adding them to the sysctl configuration:
+
+```sh
+echo 'fs.inotify.max_user_watches=1048576' | sudo tee /etc/sysctl.d/99-inotify.conf
+echo 'fs.inotify.max_user_instances=8192' | sudo tee -a /etc/sysctl.d/99-inotify.conf
+sudo sysctl --system
+```
+
 Source: [Pod errors due to “too many open files”](https://kind.sigs.k8s.io/docs/user/known-issues/#pod-errors-due-to-too-many-open-files)
 
 ## Support & Resources
