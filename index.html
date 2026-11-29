@@ -3692,6 +3692,11 @@ The annotations contain metadata for the addons' Helm charts and ArgoCD Applicat
 <div class="highlight"><pre><span></span><code>sudo<span class="w"> </span>sysctl<span class="w"> </span>fs.inotify.max_user_watches<span class="o">=</span><span class="m">1048576</span>
 sudo<span class="w"> </span>sysctl<span class="w"> </span>fs.inotify.max_user_instances<span class="o">=</span><span class="m">8192</span>
 </code></pre></div>
+<p>Optionally, you can make these changes permanent by adding them to the sysctl configuration:</p>
+<div class="highlight"><pre><span></span><code><span class="nb">echo</span><span class="w"> </span><span class="s1">'fs.inotify.max_user_watches=1048576'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>/etc/sysctl.d/99-inotify.conf
+<span class="nb">echo</span><span class="w"> </span><span class="s1">'fs.inotify.max_user_instances=8192'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sudo<span class="w"> </span>tee<span class="w"> </span>-a<span class="w"> </span>/etc/sysctl.d/99-inotify.conf
+sudo<span class="w"> </span>sysctl<span class="w"> </span>--system
+</code></pre></div>
 <p>Source: <a href="https://kind.sigs.k8s.io/docs/user/known-issues/#pod-errors-due-to-too-many-open-files">Pod errors due to “too many open files”</a></p>
 <h2 id="support-resources">Support &amp; Resources<a class="headerlink" href="#support-resources" title="Permanent link">&para;</a></h2>
 <p>User documentation can be found on our <a href="https://thatmlopsguy.github.io/dokaseca-control-plane/">user docs site</a>.</p>
