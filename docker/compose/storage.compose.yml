@@ -12,7 +12,7 @@ services:
   ## - Profiles: infra, storage
   ## - Networks: kind
   rustfs:
-    image: rustfs/rustfs:1.0.6
+    image: rustfs/rustfs:1.0.7
     container_name: rustfs
     ports:
       - "9080:9000" # S3 API port

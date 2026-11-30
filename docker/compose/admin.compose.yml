@@ -60,6 +60,7 @@ services:
   ## - Provides system information, process monitoring, and container management
   maintenant:
     image: ghcr.io/kolapsis/maintenant:1.13.1
+    container_name: maintenant
     ports:
       - "8071:8080"
     read_only: true

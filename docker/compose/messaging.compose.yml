@@ -14,7 +14,7 @@ services:
   ## and message brokering
   ##
   redis:
-    image: redis:8.10.3
+    image: redis:8.12.0
     container_name: redis
     ports:
       - "6379:6379"
@@ -56,7 +56,7 @@ services:
   ## and message brokering
   ##
   valkey:
-    image: valkey/valkey:9.2.0
+    image: valkey/valkey:9.2.1
     container_name: valkey
     ports:
       - "6380:6379"

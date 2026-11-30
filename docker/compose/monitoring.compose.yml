@@ -9,7 +9,8 @@ services:
   ## - Provides features like log filtering, searching, and live tailing
   ##
   dozzle:
-    image: amir20/dozzle:v11.5.0
+    image: amir20/dozzle:v11.6.0
+    container_name: dozzle
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - dozzle-data:/data
