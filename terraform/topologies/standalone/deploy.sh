@@ -16,6 +16,10 @@ terraform init -upgrade
 print_header "Applying terraform configuration"
 terraform apply -auto-approve
 
+# Point kubectl at the cluster created by Terraform instead of ~/.kube/config
+KUBECONFIG="$(terraform output -raw kubeconfig_path)"
+export KUBECONFIG
+
 # List all Kind clusters
 print_header "Current Kind clusters"
 kind get clusters 2> /dev/null || echo "No Kind clusters found"

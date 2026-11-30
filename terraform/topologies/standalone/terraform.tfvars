@@ -8,7 +8,7 @@ kubernetes_distro           = "kind"   # options: kind, vind
 kubernetes_version          = "1.37.0" # https://hub.docker.com/r/kindest/node/tags
 kubernetes_cni              = "cilium" # options: default, calico, cilium, flannel, istio
 kubernetes_cni_version      = "1.20.5" # https://artifacthub.io/packages/helm/cilium/cilium
-enable_vault                = false
+enable_vault                = true
 enable_gateway_api          = false
 gateway_api_release_version = "v1.6.3" # https://github.com/kubernetes-sigs/gateway-api/releases
 gitops_controller           = "argocd" # options: argocd, fluxcd
@@ -35,7 +35,7 @@ addons = {
   enable_gitea   = false # TODO see https://gitea.io/
   enable_forgejo = false # TODO see https://forgejo.org/
   # artifacts
-  enable_harbor      = false # TODO
+  enable_harbor      = true  # TODO
   enable_chartmuseum = false # TODO
   enable_zot         = false # TODO see https://zotregistry.dev/
   # multi tenancy
@@ -67,8 +67,9 @@ addons = {
   enable_atlantis  = false
   enable_semaphore = false
   # virtual machines
-  enable_kubevirt   = false # TODO
-  enable_virtrigaud = false # TODO see https://virtrigaud.io/
+  enable_kubevirt    = false # TODO
+  enable_kubevirtbmc = false # TODO
+  enable_virtrigaud  = false # TODO see https://virtrigaud.io/
   # fleet manager
   enable_kubefleet_hub_agent     = false # TODO
   enable_kubefleet_member_agent  = false # TODO
@@ -82,8 +83,8 @@ addons = {
   # gitops bridge create enable_argocd variable
   enable_argo_cd       = false
   enable_argo_cd_agent = false # TODO
-  enable_argo_rollouts = false
-  enable_argo_events   = false
+  enable_argo_rollouts = true
+  enable_argo_events   = true
   enable_kokumi        = false # TODO see https://kokumi.dev/
   # developer experience
   enable_open_feature = false # feature flags
@@ -94,7 +95,7 @@ addons = {
   enable_koreo         = false
   # gitops promotion
   enable_argo_cd_image_updater = false
-  enable_kargo                 = true
+  enable_kargo                 = true # locked
   enable_gitops_promoter       = false
   enable_kapro                 = false # TODO see https://kapro.dev/
   # platform engineering
@@ -194,7 +195,6 @@ addons = {
   enable_krkn_operator = false # TODO see https://github.com/krkn/krkn-operator
   # storage
   enable_rustfs           = false
-  enable_minio            = false
   enable_rook_ceph        = false
   enable_longhorn         = false
   enable_seaweedfs        = false
@@ -214,19 +214,18 @@ addons = {
   enable_open_dora  = false
   enable_middleware = false # TODO https://www.middlewarehq.com/
   # utilities
-  enable_reloader                 = false
-  enable_reflector                = false
-  enable_k8s_replicator           = false
-  enable_kured                    = false
-  enable_eraser                   = true
-  enable_k8s_image_swapper        = false # TODO see https://github.com/estahn/k8s-image-swapper
-  enable_spegel                   = false
-  enable_harbor_container_webhook = false
-  enable_fake_gpu_operator        = false # TODO see https://github.com/run-ai/fake-gpu-operator
-  enable_kuik                     = false
-  enable_inspektor_gadget         = false
-  enable_kor                      = false
-  enable_kwok                     = false
+  enable_reloader          = false
+  enable_reflector         = false
+  enable_k8s_replicator    = false
+  enable_kured             = false
+  enable_eraser            = true
+  enable_k8s_image_swapper = false # TODO see https://github.com/estahn/k8s-image-swapper
+  enable_spegel            = false
+  enable_fake_gpu_operator = false # TODO see https://github.com/run-ai/fake-gpu-operator
+  enable_kuik              = false
+  enable_inspektor_gadget  = false
+  enable_kor               = false
+  enable_kwok              = false
   # scaling
   enable_keda              = false # Tested
   enable_keda_addons_http  = false
@@ -242,7 +241,7 @@ addons = {
   enable_temporal       = false # Tested
   enable_airflow        = false # Tested
   enable_dagster        = false # Tested
-  enable_argo_workflows = false
+  enable_argo_workflows = true
   # schedulers
   enable_kueue    = false # Tested
   enable_yunikorn = false # Tested
@@ -295,6 +294,8 @@ addons = {
   enable_kargo_addon_pipelines     = true
   # enterprise
   enable_portkey_gateway = false
+  # deprecated
+  # enable_harbor_container_webhook = false # Deprecated https://github.com/indeedeng/harbor-container-webhook
 }
 
 # Resources

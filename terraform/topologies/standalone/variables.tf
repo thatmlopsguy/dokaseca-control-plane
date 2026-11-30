@@ -72,9 +72,15 @@ variable "enable_vault" {
   default     = false
 }
 
+variable "vault_address" {
+  description = "Address of the Vault/OpenBao server configured by the vault module (8201 = OpenBao, 8200 = Vault in docker compose)"
+  type        = string
+  default     = "http://localhost:8201"
+}
+
 variable "vault_token" {
   description = "A Vault token to create in the external-secrets namespace for the External Secrets operator to use"
-  type        = string
+  default     = "root" # do not use in production, only for local development
   sensitive   = true
 }
 
@@ -92,7 +98,7 @@ variable "kubernetes_distro" {
 variable "kubernetes_version" {
   description = "Version of the Kind node image"
   type        = string
-  default     = "1.31.2"
+  default     = "1.37.0"
 }
 
 variable "kubernetes_cni" {
