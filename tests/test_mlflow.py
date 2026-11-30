@@ -13,24 +13,24 @@ uv run tests/test_mlflow.py
 
 Prerequisites:
   - MLflow service port-forwarded: kubectl port-forward -n mlflow svc/mlflow 5000:80
-  - MinIO reachable at MLFLOW_S3_ENDPOINT_URL (default: http://localhost:9000)
+  - RustFS reachable at MLFLOW_S3_ENDPOINT_URL (default: http://localhost:9080)
 
 Environment variables (optional):
   MLFLOW_TRACKING_URI       (default: http://localhost:5000)
-  MLFLOW_S3_ENDPOINT_URL    (default: http://localhost:9000)
-  AWS_ACCESS_KEY_ID         MinIO user for the mlflow bucket (default: from MINIO_MLFLOW_USER)
-  AWS_SECRET_ACCESS_KEY     MinIO password (default: from MINIO_MLFLOW_PASSWORD)
+  MLFLOW_S3_ENDPOINT_URL    (default: http://localhost:9080)
+  AWS_ACCESS_KEY_ID         RustFS user for the mlflow bucket (default: from RUSTFS_MLFLOW_USER)
+  AWS_SECRET_ACCESS_KEY     RustFS password (default: from RUSTFS_MLFLOW_PASSWORD)
 """
 
 import os
 import tempfile
 import pathlib
 
-# Configure S3/MinIO endpoint before importing mlflow so boto3 picks it up
-os.environ.setdefault("MLFLOW_S3_ENDPOINT_URL", os.environ.get("MINIO_ENDPOINT", "http://localhost:9000"))
-os.environ.setdefault("AWS_ACCESS_KEY_ID", os.environ.get("MINIO_MLFLOW_USER", "mlflow"))
-os.environ.setdefault("AWS_SECRET_ACCESS_KEY", os.environ.get("MINIO_MLFLOW_PASSWORD", ""))
-# Disable AWS STS session tokens — MinIO uses static credentials
+# Configure S3/RustFS endpoint before importing mlflow so boto3 picks it up
+os.environ.setdefault("MLFLOW_S3_ENDPOINT_URL", os.environ.get("RUSTFS_ENDPOINT", "http://localhost:9080"))
+os.environ.setdefault("AWS_ACCESS_KEY_ID", os.environ.get("RUSTFS_MLFLOW_USER", "mlflow"))
+os.environ.setdefault("AWS_SECRET_ACCESS_KEY", os.environ.get("RUSTFS_MLFLOW_PASSWORD", ""))
+# Disable AWS STS session tokens — RustFS uses static credentials
 #os.environ.pop("AWS_SESSION_TOKEN", None)
 #os.environ.pop("AWS_SECURITY_TOKEN", None)
 

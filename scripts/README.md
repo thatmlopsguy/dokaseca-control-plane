@@ -76,6 +76,7 @@ This directory contains automation scripts and utilities for developing, deployi
 ## 🌐 Network & Infrastructure
 
 - **`generate-hosts-entries.sh`** - Generate /etc/hosts entries for local development and testing
+- **`rustfs-create-users.sh`** - Create RustFS buckets plus a dedicated user and bucket-scoped policy per tool (requires [`rc`](https://github.com/rustfs/cli); see [Storage](../docs/data/storage.md))
 
 ## 🔧 Development Hooks
 

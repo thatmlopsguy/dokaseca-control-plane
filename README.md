@@ -91,6 +91,7 @@ DoKa Seca consists of 5 GitHub repositories:
 * [`velero`](https://github.com/vmware-tanzu/velero)
 * [`vault`](https://developer.hashicorp.com/vault/docs/install) or [`openbao`](https://openbao.org/docs/install/)
 * [`crossplane-cli`](https://github.com/crossplane/cli/)
+* [`rustfs-cli`](https://github.com/rustfs/cli)
 
 > **⚠️ Note: Internet access required**
 > You will also need access to the internet to download the necessary Helm charts and CRDs.

@@ -42,6 +42,7 @@ The Platform Team manages infrastructure-level secrets and has access to:
 
 - S3 bucket credentials for backups (Velero)
 - S3 bucket credentials for logs (Loki), traces (Tempo) and Metrics (Victoria Metrics)
+- S3 bucket credentials for the other platform buckets (see [Storage](../data/storage.md#bucket-configuration))
 - PostgreSQL database credentials for all environments
 - Shared database credentials for platform services (Backstage, Keycloak, DevLake, LiteLLM, Langfuse)
 

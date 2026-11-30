@@ -15,7 +15,7 @@ monitoring and messaging.
 | Vault          | [http://localhost:8200](http://localhost:8200)   |
 | OpenBAO        | [http://localhost:8201](http://localhost:8201)   |
 | Keycloak       | [http://localhost:8080](http://localhost:8080)   |
-| RustFS Console | [http://localhost:9003](http://localhost:9003)   |
+| RustFS Console | [http://localhost:9081](http://localhost:9081)   |
 | Prometheus     | [http://localhost:9090](http://localhost:9090)   |
 | Grafana        | [http://localhost:3000](http://localhost:3000)   |
 | Redis          | [http://localhost:6379](http://localhost:6379)   |
