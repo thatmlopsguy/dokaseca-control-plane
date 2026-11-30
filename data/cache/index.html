@@ -1676,13 +1676,63 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#services-that-require-redis" class="md-nav__link">
+  <a href="#local-instances" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Services that require Redis
+        Local Instances
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#services-that-require-redis-valkey" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Services that require Redis / Valkey
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-service-users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating Service Users
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Creating Service Users">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#environment-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Environment Variables
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verifying-a-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verifying a User
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3203,13 +3253,63 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#services-that-require-redis" class="md-nav__link">
+  <a href="#local-instances" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Services that require Redis
+        Local Instances
       
     </span>
   </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#services-that-require-redis-valkey" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Services that require Redis / Valkey
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-service-users" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating Service Users
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Creating Service Users">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#environment-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Environment Variables
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#verifying-a-user" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verifying a User
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3235,8 +3335,9 @@
 
 <h1 id="cache-key-value-stores-for-doka-seca-platform-services-redis-valkey">Cache &amp; Key-Value Stores for DoKa Seca Platform Services (Redis / Valkey)<a class="headerlink" href="#cache-key-value-stores-for-doka-seca-platform-services-redis-valkey" title="Permanent link">&para;</a></h1>
 <p>This document describes the supported caching and key-value store options in DoKa Seca.</p>
-<p>DoKa Seca supports Redis/Valkey for caching, session storage, and lightweight key-value needs.
-Some addons (for example, <code>langfuse</code>) may use Redis/Valkey for pub/sub, ephemeral storage, or to back small queues.</p>
+<p>DoKa Seca supports both <a href="https://redis.io/">Redis</a> and <a href="https://valkey.io/">Valkey</a> (the Linux Foundation, BSD-licensed
+fork of Redis) for caching, session storage, and lightweight key-value needs. Valkey is wire-compatible with Redis, so
+every service below can use either engine by pointing its Redis host/port at the Valkey instance.</p>
 <h2 id="supported-use-cases">Supported Use Cases<a class="headerlink" href="#supported-use-cases" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Caching (application-level caches, response caching)</li>
@@ -3244,61 +3345,208 @@ Some addons (for example, <code>langfuse</code>) may use Redis/Valkey for pub/su
 <li>Pub/Sub and lightweight message passing for addons (e.g. Langfuse instrumentation)</li>
 <li>Feature flags and small metadata stores</li>
 </ul>
-<h2 id="services-that-require-redis">Services that require Redis<a class="headerlink" href="#services-that-require-redis" title="Permanent link">&para;</a></h2>
+<h2 id="local-instances">Local Instances<a class="headerlink" href="#local-instances" title="Permanent link">&para;</a></h2>
+<p>Both engines are part of the <code>messaging</code> Docker Compose profile (see <a href="https://github.com/thatmlopsguy/dokaseca-control-plane/blob/main/docker/README.md">docker/README.md</a>):</p>
+<table>
+<thead>
+<tr>
+<th>Engine</th>
+<th>Container</th>
+<th>Host port</th>
+<th>Admin UI</th>
+<th>Admin password variable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Redis</td>
+<td><code>redis</code></td>
+<td><code>6379</code></td>
+<td>RedisInsight - <a href="http://localhost:5540">http://localhost:5540</a></td>
+<td><code>REDIS_PASSWORD</code></td>
+</tr>
+<tr>
+<td>Valkey</td>
+<td><code>valkey</code></td>
+<td><code>6380</code></td>
+<td>Valkey Admin - <a href="http://localhost:6381">http://localhost:6381</a></td>
+<td><code>VALKEY_PASSWORD</code></td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>messaging<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>redis<span class="w"> </span>valkey
+</code></pre></div>
+<p>Inside the <code>kind</code> network the services are reachable as <code>redis:6379</code> and <code>valkey:6379</code>.</p>
+<h2 id="services-that-require-redis-valkey">Services that require Redis / Valkey<a class="headerlink" href="#services-that-require-redis-valkey" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
 <th>Service</th>
-<th>Purpose of Redis</th>
+<th>Purpose</th>
+<th>Username</th>
+<th>Default Password</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Langfuse</td>
 <td>Pub/Sub, ephemeral queues, and worker coordination for instrumentation and addons</td>
+<td><code>langfuse_user</code></td>
+<td><code>langfuse_password</code></td>
 </tr>
 <tr>
 <td>LiteLLM</td>
-<td>Caching and lightweight coordination for model runners (used by some integrations)</td>
+<td>Response caching and router coordination (rate limits, load balancing)</td>
+<td><code>litellm_user</code></td>
+<td><code>litellm_password</code></td>
 </tr>
 <tr>
 <td>Airflow</td>
 <td>Celery Redis broker/backend for task queues and scheduler coordination</td>
+<td><code>airflow_user</code></td>
+<td><code>airflow_password</code></td>
 </tr>
 <tr>
 <td>Dagster</td>
-<td>Redis broker/backend for task queues and scheduler coordination</td>
+<td>Celery broker/backend (<code>dagster-celery</code>) for run and step queues</td>
+<td><code>dagster_user</code></td>
+<td><code>dagster_password</code></td>
 </tr>
 <tr>
 <td>Superset</td>
-<td>Caching and session storage for improved performance and user experience</td>
+<td>Caching, Celery broker, and async query results</td>
+<td><code>superset_user</code></td>
+<td><code>superset_password</code></td>
 </tr>
 <tr>
 <td>Harbor</td>
-<td>Caching and session storage for improved performance and user experience</td>
+<td>Caching, job service queues, and session storage</td>
+<td><code>harbor_user</code></td>
+<td><code>harbor_password</code></td>
 </tr>
 <tr>
 <td>Uptrace</td>
 <td>Caching and lightweight coordination for distributed tracing and observability</td>
+<td><code>uptrace_user</code></td>
+<td><code>uptrace_password</code></td>
 </tr>
 <tr>
 <td>Feast</td>
-<td>Caching and lightweight coordination for feature store operations</td>
+<td>Online feature store</td>
+<td><code>feast_user</code></td>
+<td><code>feast_password</code></td>
 </tr>
 <tr>
 <td>Falcosidekick</td>
-<td>Caching and lightweight coordination for Falco alert processing and forwarding</td>
+<td>Redis output for Falco alert processing and forwarding</td>
+<td><code>falcosidekick_user</code></td>
+<td><code>falcosidekick_password</code></td>
 </tr>
 <tr>
 <td>Gitea</td>
-<td>Caching and session storage for improved performance and user experience</td>
+<td>Caching, session storage, and queues</td>
+<td><code>gitea_user</code></td>
+<td><code>gitea_password</code></td>
 </tr>
 <tr>
 <td>Forgejo</td>
-<td>Caching and session storage for improved performance and user experience</td>
+<td>Caching, session storage, and queues</td>
+<td><code>forgejo_user</code></td>
+<td><code>forgejo_password</code></td>
+</tr>
+<tr>
+<td>Authelia</td>
+<td>Session storage (required for highly-available deployments)</td>
+<td><code>authelia_user</code></td>
+<td><code>authelia_password</code></td>
+</tr>
+<tr>
+<td>OneUptime</td>
+<td>Caching and queues (required)</td>
+<td><code>oneuptime_user</code></td>
+<td><code>oneuptime_password</code></td>
+</tr>
+<tr>
+<td>Atlantis</td>
+<td>Locking database (<code>locking-db-type: redis</code>) for multi-replica deployments</td>
+<td><code>atlantis_user</code></td>
+<td><code>atlantis_password</code></td>
+</tr>
+<tr>
+<td>Dapr</td>
+<td>State store and pub/sub component backend</td>
+<td><code>dapr_user</code></td>
+<td><code>dapr_password</code></td>
+</tr>
+<tr>
+<td>Portkey</td>
+<td>Gateway response caching</td>
+<td><code>portkey_user</code></td>
+<td><code>portkey_password</code></td>
 </tr>
 </tbody>
 </table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Argo CD ships and manages its own bundled Redis and does not need a user on the shared instance.</p>
+</div>
+<h2 id="creating-service-users">Creating Service Users<a class="headerlink" href="#creating-service-users" title="Permanent link">&para;</a></h2>
+<p>Each service gets a dedicated ACL user. Use <a href="https://github.com/thatmlopsguy/dokaseca-control-plane/blob/main/scripts/create-redis-users.sh"><code>scripts/create-redis-users.sh</code></a>
+to create them on Redis, Valkey, or both:</p>
+<div class="highlight"><pre><span></span><code>./scripts/create-redis-users.sh<span class="w">           </span><span class="c1"># Redis (default)</span>
+./scripts/create-redis-users.sh<span class="w"> </span>valkey<span class="w">    </span><span class="c1"># Valkey</span>
+./scripts/create-redis-users.sh<span class="w"> </span>all<span class="w">       </span><span class="c1"># Redis and Valkey</span>
+<span class="nv">CACHE_ENGINE</span><span class="o">=</span>valkey<span class="w"> </span>./scripts/create-redis-users.sh
+</code></pre></div>
+<p>The script:</p>
+<ul>
+<li>runs <code>redis-cli</code> / <code>valkey-cli</code> inside the container (whichever is available, preferring the engine's native CLI);</li>
+<li>auto-detects the admin password from the container's <code>REDIS_PASSWORD</code> / <code>VALKEY_PASSWORD</code> environment variable;</li>
+<li>is idempotent: re-running it resets each user's password to the configured value;</li>
+<li>grants each user access to all keys, commands, and pub/sub channels (<code>~* &amp;* +@all</code>), which pub/sub-based
+  services such as Celery, Langfuse, and Dapr require.</li>
+</ul>
+<h3 id="environment-variables">Environment Variables<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h3>
+<p>Variables use the <code>REDIS_</code> prefix for Redis and the <code>VALKEY_</code> prefix for Valkey (<code>&lt;P&gt;</code> below):</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>&lt;P&gt;_CONTAINER</code></td>
+<td><code>redis</code> / <code>valkey</code></td>
+<td>Container name</td>
+</tr>
+<tr>
+<td><code>&lt;P&gt;_ADMIN_USER</code></td>
+<td><code>default</code></td>
+<td>Admin user used to run <code>ACL SETUSER</code></td>
+</tr>
+<tr>
+<td><code>&lt;P&gt;_PASSWORD</code></td>
+<td>auto-detected from the container</td>
+<td>Admin password</td>
+</tr>
+<tr>
+<td><code>&lt;P&gt;_&lt;SERVICE&gt;_USER</code> / <code>&lt;P&gt;_&lt;SERVICE&gt;_PASSWORD</code></td>
+<td><code>&lt;service&gt;_user</code> / <code>&lt;service&gt;_password</code></td>
+<td>Per-service credential overrides</td>
+</tr>
+</tbody>
+</table>
+<p><code>&lt;SERVICE&gt;</code> is one of <code>LANGFUSE</code>, <code>LITELLM</code>, <code>AIRFLOW</code>, <code>DAGSTER</code>, <code>SUPERSET</code>, <code>HARBOR</code>, <code>UPTRACE</code>, <code>FEAST</code>,
+<code>FALCOSIDEKICK</code>, <code>GITEA</code>, <code>FORGEJO</code>, <code>AUTHELIA</code>, <code>ONEUPTIME</code>, <code>ATLANTIS</code>, <code>DAPR</code>, or <code>PORTKEY</code>. For example:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">VALKEY_LANGFUSE_PASSWORD</span><span class="o">=</span><span class="s1">'s3cr3t'</span><span class="w"> </span>./scripts/create-redis-users.sh<span class="w"> </span>valkey
+</code></pre></div>
+<h3 id="verifying-a-user">Verifying a User<a class="headerlink" href="#verifying-a-user" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>redis<span class="w">  </span>redis-cli<span class="w">  </span>--user<span class="w"> </span>langfuse_user<span class="w"> </span>-a<span class="w"> </span>langfuse_password<span class="w"> </span>PING
+docker<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>valkey<span class="w"> </span>valkey-cli<span class="w"> </span>--user<span class="w"> </span>langfuse_user<span class="w"> </span>-a<span class="w"> </span>langfuse_password<span class="w"> </span>PING
+</code></pre></div>
 
 
 
@@ -3319,7 +3567,7 @@ Some addons (for example, <code>langfuse</code>) may use Redis/Valkey for pub/su
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 29, 2026 20:58:27 UTC"><span class="timeago" datetime="2026-11-29T20:58:27+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 29, 2026 20:58:27 UTC">2026-11-29</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 20:52:15 UTC"><span class="timeago" datetime="2026-11-30T20:52:15+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 20:52:15 UTC">2026-11-30</span>
   </span>
 
     
