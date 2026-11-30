@@ -17,3 +17,7 @@ f302b458148507aee2f572dc4e9a030597e77246f4966bcad003660890d705d8
 cb1d9d2f4d619142f9cad25bbb880883a49232f24c3aa6671da8d172b426fa6f
 # docker/compose/databases.compose.yml - mongo-express ME_CONFIG_MONGODB_URL lab default
 4e6e6cd669ba8895c23dee6e74d8337c71a8e66930533fd59211e9ba3f1e5759
+# .env.example - VALKEY_PASSWORD lab default
+b01a327282e72729257a1e3f4bbad95259edb610fe9ce69131b5fd96dc4aa3f7
+# .env.example - VALKEY_ADMIN_PASSWORD lab default
+89200daa56366aefecfbc49ec48f56c93c9c178b69d3d5351f2f69a01fd8d1ad

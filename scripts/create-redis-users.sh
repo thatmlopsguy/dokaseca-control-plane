@@ -1,21 +1,32 @@
 #!/usr/bin/env bash
-# Create dedicated Redis ACL users for platform services.
-# Usage: ./scripts/create-redis-users.sh
+# Create dedicated ACL users for platform services on Redis and/or Valkey.
+# Usage: ./scripts/create-redis-users.sh [redis|valkey|all]   (default: redis)
 #
-# Optional environment variables:
-#   REDIS_CONTAINER        Redis container name (default: redis)
-#   REDIS_ADMIN_USER       Redis admin user for ACL commands (default: default)
-#   REDIS_PASSWORD         Redis admin password (auto-detected from container env if unset)
+# The engine can also be selected with CACHE_ENGINE=redis|valkey|all.
+# Variables below use the REDIS_ prefix for Redis and the VALKEY_ prefix for Valkey.
 #
-# Service credential overrides:
-#   REDIS_LANGFUSE_USER / REDIS_LANGFUSE_PASSWORD
-#   REDIS_LITELLM_USER / REDIS_LITELLM_PASSWORD
-#   REDIS_AIRFLOW_USER / REDIS_AIRFLOW_PASSWORD
-#   REDIS_DAGSTER_USER / REDIS_DAGSTER_PASSWORD
-#   REDIS_SUPERSET_USER / REDIS_SUPERSET_PASSWORD
-#   REDIS_HARBOR_USER / REDIS_HARBOR_PASSWORD
-#   REDIS_UPTRACE_USER / REDIS_UPTRACE_PASSWORD
-#   REDIS_FEAST_USER / REDIS_FEAST_PASSWORD
+# Optional environment variables (<P> = REDIS or VALKEY):
+#   <P>_CONTAINER          Container name (default: redis / valkey)
+#   <P>_ADMIN_USER         Admin user for ACL commands (default: default)
+#   <P>_PASSWORD           Admin password (auto-detected from container env if unset)
+#
+# Service credential overrides (default: <service>_user / <service>_password):
+#   <P>_LANGFUSE_USER / <P>_LANGFUSE_PASSWORD
+#   <P>_LITELLM_USER / <P>_LITELLM_PASSWORD
+#   <P>_AIRFLOW_USER / <P>_AIRFLOW_PASSWORD
+#   <P>_DAGSTER_USER / <P>_DAGSTER_PASSWORD
+#   <P>_SUPERSET_USER / <P>_SUPERSET_PASSWORD
+#   <P>_HARBOR_USER / <P>_HARBOR_PASSWORD
+#   <P>_UPTRACE_USER / <P>_UPTRACE_PASSWORD
+#   <P>_FEAST_USER / <P>_FEAST_PASSWORD
+#   <P>_FALCOSIDEKICK_USER / <P>_FALCOSIDEKICK_PASSWORD
+#   <P>_GITEA_USER / <P>_GITEA_PASSWORD
+#   <P>_FORGEJO_USER / <P>_FORGEJO_PASSWORD
+#   <P>_AUTHELIA_USER / <P>_AUTHELIA_PASSWORD
+#   <P>_ONEUPTIME_USER / <P>_ONEUPTIME_PASSWORD
+#   <P>_ATLANTIS_USER / <P>_ATLANTIS_PASSWORD
+#   <P>_DAPR_USER / <P>_DAPR_PASSWORD
+#   <P>_PORTKEY_USER / <P>_PORTKEY_PASSWORD
 set -euo pipefail
 
 # Get script directory
@@ -25,28 +36,58 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 source "$SCRIPT_DIR/lib/common.sh"
 
-REDIS_CONTAINER="${REDIS_CONTAINER:-redis}"
-REDIS_ADMIN_USER="${REDIS_ADMIN_USER:-default}"
-REDIS_PASSWORD="${REDIS_PASSWORD:-}"
-
-# Format: service:ENV_PREFIX
+# Format: service:ENV_SUFFIX
 SERVICES=(
-  langfuse:REDIS_LANGFUSE
-  litellm:REDIS_LITELLM
-  airflow:REDIS_AIRFLOW
-  dagster:REDIS_DAGSTER
-  superset:REDIS_SUPERSET
-  harbor:REDIS_HARBOR
-  uptrace:REDIS_UPTRACE
-  feast:REDIS_FEAST
-  falcosidekick:REDIS_FALCOSIDEKICK
+  langfuse:LANGFUSE
+  litellm:LITELLM
+  airflow:AIRFLOW
+  dagster:DAGSTER
+  superset:SUPERSET
+  harbor:HARBOR
+  uptrace:UPTRACE
+  feast:FEAST
+  falcosidekick:FALCOSIDEKICK
+  gitea:GITEA
+  forgejo:FORGEJO
+  authelia:AUTHELIA
+  oneuptime:ONEUPTIME
+  atlantis:ATLANTIS
+  dapr:DAPR
+  portkey:PORTKEY
 )
 
-redis_exec() {
-  if [[ -n "${REDIS_PASSWORD}" ]]; then
-    docker exec "${REDIS_CONTAINER}" redis-cli --no-auth-warning --user "${REDIS_ADMIN_USER}" -a "${REDIS_PASSWORD}" "$@"
+# Set per engine by configure_engine.
+ENGINE=""
+ENV_PREFIX=""
+CONTAINER=""
+ADMIN_USER=""
+ADMIN_PASSWORD=""
+CLI=""
+
+usage() {
+  echo "Usage: $0 [redis|valkey|all]"
+}
+
+# Read an engine-scoped variable, e.g. env_or VALKEY CONTAINER valkey -> ${VALKEY_CONTAINER:-valkey}
+env_or() {
+  local var="$1_$2"
+  printf '%s' "${!var:-$3}"
+}
+
+configure_engine() {
+  ENGINE="$1"
+  ENV_PREFIX="${ENGINE^^}"
+  CONTAINER="$(env_or "${ENV_PREFIX}" CONTAINER "${ENGINE}")"
+  ADMIN_USER="$(env_or "${ENV_PREFIX}" ADMIN_USER default)"
+  ADMIN_PASSWORD="$(env_or "${ENV_PREFIX}" PASSWORD "")"
+  CLI=""
+}
+
+cli_exec() {
+  if [[ -n "${ADMIN_PASSWORD}" ]]; then
+    docker exec "${CONTAINER}" "${CLI}" --no-auth-warning --user "${ADMIN_USER}" -a "${ADMIN_PASSWORD}" "$@"
   else
-    docker exec "${REDIS_CONTAINER}" redis-cli --user "${REDIS_ADMIN_USER}" "$@"
+    docker exec "${CONTAINER}" "${CLI}" --user "${ADMIN_USER}" "$@"
   fi
 }
 
@@ -55,55 +96,110 @@ check_prerequisites() {
     print_error "docker is required but not installed."
     exit 1
   fi
+}
 
-  if ! docker inspect --format='{{.State.Running}}' "${REDIS_CONTAINER}" 2> /dev/null | grep -q true; then
-    print_error "Container '${REDIS_CONTAINER}' is not running."
-    exit 1
+check_container() {
+  if ! docker inspect --format='{{.State.Running}}' "${CONTAINER}" 2> /dev/null | grep -q true; then
+    print_error "Container '${CONTAINER}' is not running."
+    return 1
   fi
+}
+
+# Prefer the engine's native CLI; Valkey images may also ship redis-cli as a compat alias.
+detect_cli() {
+  local candidates=(redis-cli valkey-cli)
+  [[ "${ENGINE}" == "valkey" ]] && candidates=(valkey-cli redis-cli)
+
+  local candidate
+  for candidate in "${candidates[@]}"; do
+    if docker exec "${CONTAINER}" sh -c "command -v ${candidate}" > /dev/null 2>&1; then
+      CLI="${candidate}"
+      return 0
+    fi
+  done
+
+  print_error "Neither redis-cli nor valkey-cli found in container '${CONTAINER}'."
+  return 1
 }
 
 autodetect_admin_password() {
-  if [[ -n "${REDIS_PASSWORD}" ]]; then
+  if [[ -n "${ADMIN_PASSWORD}" ]]; then
     return
   fi
 
-  REDIS_PASSWORD=$(docker inspect --format='{{range .Config.Env}}{{println .}}{{end}}' "${REDIS_CONTAINER}" |
-    awk -F= '$1=="REDIS_PASSWORD" {print $2}' |
+  ADMIN_PASSWORD=$(docker inspect --format='{{range .Config.Env}}{{println .}}{{end}}' "${CONTAINER}" |
+    awk -F= -v key="${ENV_PREFIX}_PASSWORD" '$1==key {sub(/^[^=]*=/, ""); print}' |
     tail -n1)
 }
 
-main() {
-  check_prerequisites
+create_users() {
+  configure_engine "$1"
+  print_header "Creating ${ENGINE} ACL users (container: ${CONTAINER})"
+
+  check_container || return 1
+  detect_cli || return 1
   autodetect_admin_password
 
-  if [[ -n "${REDIS_PASSWORD}" ]]; then
-    print_info "Using password authentication for Redis admin user '${REDIS_ADMIN_USER}'."
+  if [[ -n "${ADMIN_PASSWORD}" ]]; then
+    print_info "Using password authentication for ${ENGINE} admin user '${ADMIN_USER}' via ${CLI}."
   else
-    print_info "REDIS_PASSWORD is unset; trying passwordless auth for Redis admin user '${REDIS_ADMIN_USER}'."
+    print_info "${ENV_PREFIX}_PASSWORD is unset; trying passwordless auth for ${ENGINE} admin user '${ADMIN_USER}'."
   fi
 
   # Validate we can connect before applying ACL changes.
-  redis_exec PING > /dev/null
+  if [[ "$(cli_exec PING 2>&1)" != "PONG" ]]; then
+    print_error "Unable to authenticate to ${ENGINE} as '${ADMIN_USER}'. Set ${ENV_PREFIX}_PASSWORD."
+    return 1
+  fi
 
-  printf '\n%-12s %-20s %s\n' "SERVICE" "USERNAME" "PASSWORD"
-  printf '%-12s %-20s %s\n' "-------" "--------" "--------"
+  printf '\n%-14s %-24s %s\n' "SERVICE" "USERNAME" "PASSWORD"
+  printf '%-14s %-24s %s\n' "-------" "--------" "--------"
 
+  local entry service suffix username password
   for entry in "${SERVICES[@]}"; do
     service="${entry%%:*}"
-    env_prefix="${entry##*:}"
+    suffix="${entry##*:}"
 
-    user_var="${env_prefix}_USER"
-    pass_var="${env_prefix}_PASSWORD"
+    username="$(env_or "${ENV_PREFIX}" "${suffix}_USER" "${service}_user")"
+    password="$(env_or "${ENV_PREFIX}" "${suffix}_PASSWORD" "${service}_password")"
 
-    username="${!user_var:-${service}_user}"
-    password="${!pass_var:-${service}_password}"
-
-    # Create/update ACL user with broad command and key permissions.
-    redis_exec ACL SETUSER "${username}" on ">${password}" "~*" "+@all" > /dev/null
-    printf '%-12s %-20s %s\n' "${service}" "${username}" "${password}"
+    # resetpass makes re-runs rotate the password instead of adding another one;
+    # &* is required for pub/sub (Celery, Langfuse, Dapr) since acl-pubsub-default is resetchannels.
+    if ! cli_exec ACL SETUSER "${username}" on resetpass ">${password}" "~*" "&*" "+@all" > /dev/null; then
+      print_error "Failed to create ${ENGINE} user '${username}'."
+      return 1
+    fi
+    printf '%-14s %-24s %s\n' "${service}" "${username}" "${password}"
   done
 
-  print_success 'Done.'
+  print_success "Done (${ENGINE})."
+}
+
+main() {
+  local target="${1:-${CACHE_ENGINE:-redis}}"
+  local engines
+
+  case "${target}" in
+    redis | valkey) engines=("${target}") ;;
+    all) engines=(redis valkey) ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      usage >&2
+      exit 1
+      ;;
+  esac
+
+  check_prerequisites
+
+  local engine failed=0
+  for engine in "${engines[@]}"; do
+    create_users "${engine}" || failed=1
+  done
+
+  exit "${failed}"
 }
 
 main "$@"

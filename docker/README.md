@@ -20,6 +20,8 @@ monitoring and messaging.
 | Grafana        | [http://localhost:3000](http://localhost:3000)   |
 | Redis          | [http://localhost:6379](http://localhost:6379)   |
 | RedisInsight   | [http://localhost:5540](http://localhost:5540)   |
+| Valkey         | [http://localhost:6380](http://localhost:6380)   |
+| Valkey Admin   | [http://localhost:6381](http://localhost:6381)   |
 | ClickHouse     | [http://localhost:8123](http://localhost:8123)   |
 | Postgres       | [http://localhost:5432](http://localhost:5432)   |
 | pgAdmin        | [http://localhost:5050](http://localhost:5050)   |
