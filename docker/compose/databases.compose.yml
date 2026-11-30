@@ -169,7 +169,7 @@ services:
   ## - Includes healthcheck to ensure ClickHouse is ready before dependent services start
   ##
   clickhouse:
-    image: clickhouse/clickhouse-server:26.10.4.207
+    image: clickhouse/clickhouse-server:26.10.11.12
     container_name: clickhouse
     ports:
       - "8123:8123" # HTTP interface

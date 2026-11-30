@@ -9,7 +9,7 @@ services:
   ## https://docs.portainer.io/start/install-ce/server/docker/linux#docker-compose
   portainer:
     container_name: portainer
-    image: portainer/portainer-ce:2.45.3
+    image: portainer/portainer-ce:2.45.4
     command: -H unix:///var/run/docker.sock
     ports:
       - "9002:9000"
@@ -59,7 +59,7 @@ services:
   ## - Stores persistent data in a dedicated volume
   ## - Provides system information, process monitoring, and container management
   maintenant:
-    image: ghcr.io/kolapsis/maintenant:1.13.0
+    image: ghcr.io/kolapsis/maintenant:1.13.1
     ports:
       - "8071:8080"
     read_only: true
