@@ -1671,10 +1671,49 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#creating-buckets" class="md-nav__link">
+  <a href="#creating-buckets-and-users" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Creating Buckets
+        Creating Buckets and Users
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bucket-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bucket Configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#service-integrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Service Integrations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Service Integrations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#velero-backup-and-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Velero Backup and Restore
       
     </span>
   </a>
@@ -1704,10 +1743,32 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#victoria-metrics-long-term-storage" class="md-nav__link">
+  <a href="#thanos-mimir-cortex-long-term-metrics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Victoria Metrics Long-term Storage
+        Thanos / Mimir / Cortex Long-term Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#milvus-vector-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milvus Vector Database
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#argo-workflows-artifacts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Argo Workflows Artifacts
       
     </span>
   </a>
@@ -3309,10 +3370,49 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#creating-buckets" class="md-nav__link">
+  <a href="#creating-buckets-and-users" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Creating Buckets
+        Creating Buckets and Users
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bucket-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Bucket Configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#service-integrations" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Service Integrations
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Service Integrations">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#velero-backup-and-restore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Velero Backup and Restore
       
     </span>
   </a>
@@ -3342,10 +3442,32 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#victoria-metrics-long-term-storage" class="md-nav__link">
+  <a href="#thanos-mimir-cortex-long-term-metrics" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Victoria Metrics Long-term Storage
+        Thanos / Mimir / Cortex Long-term Metrics
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#milvus-vector-database" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Milvus Vector Database
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#argo-workflows-artifacts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Argo Workflows Artifacts
       
     </span>
   </a>
@@ -3400,125 +3522,229 @@
 
 
 <h1 id="storage">Storage<a class="headerlink" href="#storage" title="Permanent link">&para;</a></h1>
-<p>This document describes the storage architecture used in the DoKa Seca, focusing on how MinIO running in Docker is used
+<p>This document describes the storage architecture used in the DoKa Seca, focusing on how RustFS running in Docker is used
 to provide S3-compatible object storage for various components.</p>
 <h2 id="rustfs-object-storage">RustFS Object Storage<a class="headerlink" href="#rustfs-object-storage" title="Permanent link">&para;</a></h2>
-<p><a href="https://min.io/">MinIO</a> is a high-performance, S3-compatible object storage system that we deploy to provide persistent
-storage for several critical components.</p>
+<p><a href="https://rustfs.com/">RustFS</a> is a high-performance, S3-compatible object storage system written in Rust.
+It provides persistent storage for several platform components.</p>
 <h3 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h3>
-<p>We run MinIO as a Docker container outside the Kubernetes cluster, providing S3-compatible storage that our Kubernetes services connect to:</p>
-<div class="highlight"><pre><span></span><code>┌─────────────────┐           ┌───────────────────────────┐
-│ Docker Host     │           │ Kubernetes Cluster        │
-│                 │           │                           │
-│ ┌─────────────┐ │  access   │  ┌─────────┐ ┌─────────┐  │
-│ │ MinIO Server│◄├───────────┤►◄│ Service │ │ Service │  │
-│ └─────────────┘ │           │  └─────────┘ └─────────┘  │
-└─────────────────┘           └───────────────────────────┘
+<p>RustFS runs as a Docker container outside the Kubernetes cluster, providing S3-compatible storage that Kubernetes
+services connect to:</p>
+<div class="highlight"><pre><span></span><code>┌──────────────────┐           ┌───────────────────────────┐
+│ Docker Host      │           │ Kubernetes Cluster        │
+│                  │           │                           │
+│ ┌──────────────┐ │  access   │  ┌─────────┐ ┌─────────┐  │
+│ │ RustFS Server│◄├───────────┤►◄│ Service │ │ Service │  │
+│ └──────────────┘ │           │  └─────────┘ └─────────┘  │
+└──────────────────┘           └───────────────────────────┘
         │
         ▼
-┌────────────────────────────────────────────┐
-│             S3 Buckets                     │
-│                                            │
-│  ┌──────────┐ ┌───────┐ ┌───────┐ ┌──────┐ │
-│  │  velero  │ │ loki  │ │ tempo │ │  vm  │ │
-│  └──────────┘ └───────┘ └───────┘ └──────┘ │
-│  ┌───────────────┐                         │
-│  │ report-portal │                         │
-│  └───────────────┘                         │
-└────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────┐
+│                  S3 Buckets                     │
+│                                                 │
+│  ┌────────┐ ┌──────┐ ┌───────┐ ┌─────────────┐  │
+│  │ velero │ │ loki │ │ tempo │ │ thanos/mimir│  │
+│  └────────┘ └──────┘ └───────┘ └─────────────┘  │
+│  ┌────────┐ ┌────────┐ ┌────────┐ ┌──────────┐  │
+│  │ mlflow │ │ milvus │ │ harbor │ │   ...    │  │
+│  └────────┘ └────────┘ └────────┘ └──────────┘  │
+└─────────────────────────────────────────────────┘
 </code></pre></div>
 <h3 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h3>
-<p>To install MinIO using Docker:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># Create directories for MinIO data</span>
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/velero
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/loki
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/tempo
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/victoriametrics
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/victoriatraces
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/victorialogs
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/reportportal
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/mlflow
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/langfuse
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/pyroscope
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/harbor
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/chartmuseum
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/argoworkflows
-mkdir<span class="w"> </span>-p<span class="w"> </span>data/rustfs/falcosidekick
-
-<span class="c1"># Start MinIO</span>
-docker<span class="w"> </span>compose<span class="w"> </span>up<span class="w"> </span>-d
+<p>RustFS is defined in <a href="https://github.com/thatmlopsguy/dokaseca-control-plane/blob/main/docker/compose/storage.compose.yml"><code>docker/compose/storage.compose.yml</code></a>:</p>
+<div class="highlight"><pre><span></span><code>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>storage<span class="w"> </span>up<span class="w"> </span>-d<span class="w"> </span>rustfs
 </code></pre></div>
-<p>This will start a MinIO server accessible at:</p>
+<p>This starts a RustFS server accessible at:</p>
 <ul>
-<li>API endpoint: <code>http://localhost:9000</code> (for S3 clients)</li>
-<li>Web Console: <code>http://localhost:9001</code> (for administration)</li>
+<li>S3 API endpoint: <code>http://localhost:9080</code> (for S3 clients)</li>
+<li>Web Console: <code>http://localhost:9081</code> (for administration)</li>
 </ul>
-<h3 id="creating-buckets">Creating Buckets<a class="headerlink" href="#creating-buckets" title="Permanent link">&para;</a></h3>
-<p>After installation, create the required buckets:</p>
-<div class="highlight"><pre><span></span><code><span class="c1"># Install MinIO client</span>
-curl<span class="w"> </span>https://dl.min.io/client/mc/release/linux-amd64/mc<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--create-dirs<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-o<span class="w"> </span><span class="nv">$HOME</span>/bin/mc<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>chmod<span class="w"> </span>+x<span class="w"> </span><span class="nv">$HOME</span>/bin/mc
-
-<span class="c1"># Configure MinIO client</span>
-mc<span class="w"> </span><span class="nb">alias</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nb">local</span><span class="w"> </span>http://localhost:9000<span class="w"> </span>minioadmin<span class="w"> </span>minioadmin
-
-<span class="c1"># Create buckets</span>
-mc<span class="w"> </span>mb<span class="w"> </span>local/velero
-mc<span class="w"> </span>mb<span class="w"> </span>local/loki
-mc<span class="w"> </span>mb<span class="w"> </span>local/tempo
-mc<span class="w"> </span>mb<span class="w"> </span>local/victoriametrics
-mc<span class="w"> </span>mb<span class="w"> </span>local/victoriatraces
-mc<span class="w"> </span>mb<span class="w"> </span>local/victorialogs
-mc<span class="w"> </span>mb<span class="w"> </span>local/reportportal
-mc<span class="w"> </span>mb<span class="w"> </span>local/mlflow
-mc<span class="w"> </span>mb<span class="w"> </span>local/langfuse
-mc<span class="w"> </span>mb<span class="w"> </span>local/pyroscope
-mc<span class="w"> </span>mb<span class="w"> </span>local/harbor
-mc<span class="w"> </span>mb<span class="w"> </span>local/chartmuseum
-mc<span class="w"> </span>mb<span class="w"> </span>local/argoworkflows
-mc<span class="w"> </span>mb<span class="w"> </span>local/falcosidekick
-
-<span class="c1">### Bucket Configuration</span>
-
-MinIO<span class="w"> </span>is<span class="w"> </span>configured<span class="w"> </span>with<span class="w"> </span>dedicated<span class="w"> </span>buckets<span class="w"> </span><span class="k">for</span><span class="w"> </span>each<span class="w"> </span>service:
-
-<span class="p">|</span><span class="w"> </span>Service<span class="w">          </span><span class="p">|</span><span class="w"> </span>Bucket<span class="w"> </span>Name<span class="w">     </span><span class="p">|</span><span class="w"> </span>Purpose<span class="w">                           </span><span class="p">|</span>
-<span class="p">|</span>------------------<span class="p">|</span>-----------------<span class="p">|</span>-----------------------------------<span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>Velero<span class="w">           </span><span class="p">|</span><span class="w"> </span>velero<span class="w">          </span><span class="p">|</span><span class="w"> </span>Kubernetes<span class="w"> </span>backup<span class="w"> </span>and<span class="w"> </span>restore<span class="w">     </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>Loki<span class="w">             </span><span class="p">|</span><span class="w"> </span>loki<span class="w">            </span><span class="p">|</span><span class="w"> </span>Log<span class="w"> </span>storage<span class="w"> </span>and<span class="w"> </span>querying<span class="w">          </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>Tempo<span class="w">            </span><span class="p">|</span><span class="w"> </span>tempo<span class="w">           </span><span class="p">|</span><span class="w"> </span>Distributed<span class="w"> </span>tracing<span class="w"> </span>storage<span class="w">       </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>Victoria<span class="w"> </span>Metrics<span class="w"> </span><span class="p">|</span><span class="w"> </span>victoriametrics<span class="w"> </span><span class="p">|</span><span class="w"> </span>Long-term<span class="w"> </span>metrics<span class="w"> </span>storage<span class="w">         </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>Victoria<span class="w"> </span>Traces<span class="w">  </span><span class="p">|</span><span class="w"> </span>victoriatraces<span class="w">  </span><span class="p">|</span><span class="w"> </span>Long-term<span class="w"> </span>traces<span class="w"> </span>storage<span class="w">          </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>Victoria<span class="w"> </span>Logs<span class="w">    </span><span class="p">|</span><span class="w"> </span>victorialogs<span class="w">    </span><span class="p">|</span><span class="w"> </span>Long-term<span class="w"> </span>logs<span class="w"> </span>storage<span class="w">            </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>ReportPortal<span class="w">     </span><span class="p">|</span><span class="w"> </span>reportportal<span class="w">    </span><span class="p">|</span><span class="w"> </span>Object<span class="w"> </span>storage<span class="w"> </span><span class="k">for</span><span class="w"> </span>ReportPortal<span class="w">   </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>MLflow<span class="w">           </span><span class="p">|</span><span class="w"> </span>mlflow<span class="w">          </span><span class="p">|</span><span class="w"> </span>Object<span class="w"> </span>storage<span class="w"> </span><span class="k">for</span><span class="w"> </span>MLflow<span class="w">         </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>Langfuse<span class="w">         </span><span class="p">|</span><span class="w"> </span>langfuse<span class="w">        </span><span class="p">|</span><span class="w"> </span>Object<span class="w"> </span>storage<span class="w"> </span><span class="k">for</span><span class="w"> </span>Langfuse<span class="w">       </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>Pyroscope<span class="w">        </span><span class="p">|</span><span class="w"> </span>pyroscope<span class="w">       </span><span class="p">|</span><span class="w"> </span>Object<span class="w"> </span>storage<span class="w"> </span><span class="k">for</span><span class="w"> </span>Pyroscope<span class="w">      </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>Harbor<span class="w">           </span><span class="p">|</span><span class="w"> </span>harbor<span class="w">          </span><span class="p">|</span><span class="w"> </span>Object<span class="w"> </span>storage<span class="w"> </span><span class="k">for</span><span class="w"> </span>Harbor<span class="w">         </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>ChartMuseum<span class="w">      </span><span class="p">|</span><span class="w"> </span>chartmuseum<span class="w">     </span><span class="p">|</span><span class="w"> </span>Object<span class="w"> </span>storage<span class="w"> </span><span class="k">for</span><span class="w"> </span>ChartMuseum<span class="w">    </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>Argo<span class="w"> </span>Workflows<span class="w">   </span><span class="p">|</span><span class="w"> </span>argoworkflows<span class="w">   </span><span class="p">|</span><span class="w"> </span>Object<span class="w"> </span>storage<span class="w"> </span><span class="k">for</span><span class="w"> </span>Argo<span class="w"> </span>Workflows<span class="w"> </span><span class="p">|</span>
-<span class="p">|</span><span class="w"> </span>Falco<span class="w"> </span>Sidekick<span class="w">   </span><span class="p">|</span><span class="w"> </span>falcosidekick<span class="w">   </span><span class="p">|</span><span class="w"> </span>Object<span class="w"> </span>storage<span class="w"> </span><span class="k">for</span><span class="w"> </span>Falco<span class="w"> </span>Sidekick<span class="w"> </span><span class="p">|</span>
-
-<span class="c1">## Service Integrations</span>
-
-<span class="c1">### Velero Backup and Restore</span>
-
-<span class="o">[</span>Velero<span class="o">](</span>https://velero.io/<span class="o">)</span><span class="w"> </span>uses<span class="w"> </span>MinIO<span class="w"> </span><span class="k">for</span><span class="w"> </span>storing<span class="w"> </span>Kubernetes<span class="w"> </span>cluster<span class="w"> </span>backups:
-
-<span class="sb">```</span>bash
-<span class="c1"># Install Velero with MinIO storage</span>
-velero<span class="w"> </span>install<span class="w"> </span><span class="se">\</span>
+<p>The admin credentials come from <code>RUSTFS_ACCESS_KEY</code> / <code>RUSTFS_SECRET_KEY</code> (defaults: <code>rustfsadmin</code> / <code>rustfssecret</code>).
+Change them for anything other than local development.</p>
+<h3 id="creating-buckets-and-users">Creating Buckets and Users<a class="headerlink" href="#creating-buckets-and-users" title="Permanent link">&para;</a></h3>
+<p>Buckets, per-bucket users and bucket-scoped policies are created by
+<a href="https://github.com/thatmlopsguy/dokaseca-control-plane/blob/main/scripts/rustfs-create-users.sh"><code>scripts/rustfs-create-users.sh</code></a>,
+using the <a href="https://github.com/rustfs/cli">RustFS CLI (<code>rc</code>)</a>.</p>
+<ol>
+<li>Install <code>rc</code> (see the <a href="https://github.com/rustfs/cli/releases">releases page</a>, <code>brew install rustfs/tap/rc</code> or
+   <code>cargo install rustfs-cli</code>).</li>
+<li>Set the per-bucket credentials in <code>.secrets</code> (copy <code>.secrets.example</code>). Each bucket has a
+   <code>RUSTFS_&lt;BUCKET&gt;_USER</code> / <code>RUSTFS_&lt;BUCKET&gt;_PASSWORD</code> pair; buckets with an empty password are skipped.</li>
+<li>Run the script (environment loaded by direnv from <code>.envrc</code> / <code>.secrets</code>):</li>
+</ol>
+<div class="highlight"><pre><span></span><code>./scripts/rustfs-create-users.sh
+</code></pre></div>
+<p>For each bucket the script:</p>
+<ul>
+<li>creates the bucket (if it does not exist),</li>
+<li>creates (or updates) a <code>&lt;user&gt;_policy</code> policy granting <code>GetObject</code>, <code>PutObject</code>, <code>DeleteObject</code>, <code>ListBucket</code> and
+  <code>GetBucketLocation</code> on that bucket only,</li>
+<li>creates (or updates) the user and attaches the policy.</li>
+</ul>
+<p>The script is idempotent and can be re-run safely. Optional overrides: <code>RUSTFS_ENDPOINT</code>
+(default <code>http://localhost:9080</code>), <code>RUSTFS_ACCESS_KEY</code>, <code>RUSTFS_SECRET_KEY</code> and <code>RC_ALIAS</code> (default <code>local</code>).</p>
+<p>To create a bucket manually:</p>
+<div class="highlight"><pre><span></span><code>rc<span class="w"> </span><span class="nb">alias</span><span class="w"> </span><span class="nb">set</span><span class="w"> </span><span class="nb">local</span><span class="w"> </span>http://localhost:9080<span class="w"> </span>rustfsadmin<span class="w"> </span>rustfssecret
+rc<span class="w"> </span>bucket<span class="w"> </span>create<span class="w"> </span>local/&lt;bucket&gt;<span class="w"> </span>--ignore-existing
+</code></pre></div>
+<h3 id="bucket-configuration">Bucket Configuration<a class="headerlink" href="#bucket-configuration" title="Permanent link">&para;</a></h3>
+<p>Each service has a dedicated bucket and user:</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Bucket Name</th>
+<th>Credentials (<code>.secrets</code>)</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Velero</td>
+<td>velero</td>
+<td><code>RUSTFS_VELERO_*</code></td>
+<td>Kubernetes backup and restore</td>
+</tr>
+<tr>
+<td>Loki</td>
+<td>loki</td>
+<td><code>RUSTFS_LOKI_*</code></td>
+<td>Log chunks, index and ruler storage</td>
+</tr>
+<tr>
+<td>Tempo</td>
+<td>tempo</td>
+<td><code>RUSTFS_TEMPO_*</code></td>
+<td>Distributed tracing storage</td>
+</tr>
+<tr>
+<td>Victoria Metrics</td>
+<td>victoriametrics</td>
+<td><code>RUSTFS_VICTORIA_METRICS_*</code></td>
+<td>Long-term metrics storage / backups</td>
+</tr>
+<tr>
+<td>Victoria Traces</td>
+<td>victoriatraces</td>
+<td><code>RUSTFS_VICTORIA_TRACES_*</code></td>
+<td>Long-term traces storage</td>
+</tr>
+<tr>
+<td>Victoria Logs</td>
+<td>victorialogs</td>
+<td><code>RUSTFS_VICTORIA_LOGS_*</code></td>
+<td>Long-term logs storage</td>
+</tr>
+<tr>
+<td>Thanos</td>
+<td>thanos</td>
+<td><code>RUSTFS_THANOS_*</code></td>
+<td>Long-term Prometheus metric blocks</td>
+</tr>
+<tr>
+<td>Mimir</td>
+<td>mimir</td>
+<td><code>RUSTFS_MIMIR_*</code></td>
+<td>Metric blocks, ruler and alertmanager</td>
+</tr>
+<tr>
+<td>Cortex</td>
+<td>cortex</td>
+<td><code>RUSTFS_CORTEX_*</code></td>
+<td>Metric blocks storage</td>
+</tr>
+<tr>
+<td>Pyroscope</td>
+<td>pyroscope</td>
+<td><code>RUSTFS_PYROSCOPE_*</code></td>
+<td>Continuous profiling storage</td>
+</tr>
+<tr>
+<td>Parca</td>
+<td>parca</td>
+<td><code>RUSTFS_PARCA_*</code></td>
+<td>Continuous profiling storage</td>
+</tr>
+<tr>
+<td>OpenSearch</td>
+<td>opensearch</td>
+<td><code>RUSTFS_OPENSEARCH_*</code></td>
+<td>Index snapshots</td>
+</tr>
+<tr>
+<td>Falco Sidekick</td>
+<td>falcosidekick</td>
+<td><code>RUSTFS_FALCOSIDEKICK_*</code></td>
+<td>Falco security event archive</td>
+</tr>
+<tr>
+<td>ReportPortal</td>
+<td>reportportal</td>
+<td><code>RUSTFS_REPORT_PORTAL_*</code></td>
+<td>Test reports and attachments</td>
+</tr>
+<tr>
+<td>MLflow</td>
+<td>mlflow</td>
+<td><code>RUSTFS_MLFLOW_*</code></td>
+<td>Experiment artifacts and models</td>
+</tr>
+<tr>
+<td>Langfuse</td>
+<td>langfuse</td>
+<td><code>RUSTFS_LANGFUSE_*</code></td>
+<td>Event and media storage</td>
+</tr>
+<tr>
+<td>Milvus</td>
+<td>milvus</td>
+<td><code>RUSTFS_MILVUS_*</code></td>
+<td>Vector segments and index files</td>
+</tr>
+<tr>
+<td>Airflow</td>
+<td>airflow</td>
+<td><code>RUSTFS_AIRFLOW_*</code></td>
+<td>Remote task logs</td>
+</tr>
+<tr>
+<td>Argo Workflows</td>
+<td>argoworkflows</td>
+<td><code>RUSTFS_ARGO_WORKFLOWS_*</code></td>
+<td>Workflow artifacts and archived logs</td>
+</tr>
+<tr>
+<td>Harbor</td>
+<td>harbor</td>
+<td><code>RUSTFS_HARBOR_*</code></td>
+<td>Container image registry storage</td>
+</tr>
+<tr>
+<td>ChartMuseum</td>
+<td>chartmuseum</td>
+<td><code>RUSTFS_CHARTMUSEUM_*</code></td>
+<td>Helm chart repository storage</td>
+</tr>
+</tbody>
+</table>
+<p>To add a bucket for a new tool, append a <code>bucket:RUSTFS_&lt;PREFIX&gt;</code> entry to the <code>BUCKETS</code> array in the script, add the
+matching <code>RUSTFS_&lt;PREFIX&gt;_USER</code> / <code>RUSTFS_&lt;PREFIX&gt;_PASSWORD</code> entries to <code>.secrets.example</code>, and update this table.</p>
+<h2 id="service-integrations">Service Integrations<a class="headerlink" href="#service-integrations" title="Permanent link">&para;</a></h2>
+<p>Services running inside kind clusters reach RustFS through the Docker host (or the <code>rustfs</code> container name on the
+<code>kind</code> network) on port <code>9000</code>; from the host use <code>http://localhost:9080</code>. Always use path-style addressing and the
+per-bucket user credentials, never the admin keys.</p>
+<h3 id="velero-backup-and-restore">Velero Backup and Restore<a class="headerlink" href="#velero-backup-and-restore" title="Permanent link">&para;</a></h3>
+<p><a href="https://velero.io/">Velero</a> uses RustFS for storing Kubernetes cluster backups (see <a href="../../backup/">backup</a>):</p>
+<div class="highlight"><pre><span></span><code>velero<span class="w"> </span>install<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--provider<span class="w"> </span>aws<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--plugins<span class="w"> </span>velero/velero-plugin-for-aws:v1.7.0<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--bucket<span class="w"> </span>velero<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--secret-file<span class="w"> </span>./credentials-velero<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--use-volume-snapshots<span class="o">=</span><span class="nb">false</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--backup-location-config<span class="w"> </span><span class="nv">region</span><span class="o">=</span>minio,s3ForcePathStyle<span class="o">=</span><span class="s2">"true"</span>,s3Url<span class="o">=</span>http://&lt;docker-host-ip&gt;:9000
+<span class="w">  </span>--backup-location-config<span class="w"> </span><span class="nv">region</span><span class="o">=</span>us-east-1,s3ForcePathStyle<span class="o">=</span><span class="s2">"true"</span>,s3Url<span class="o">=</span>http://&lt;docker-host-ip&gt;:9080
 </code></pre></div>
 <h3 id="loki-log-storage">Loki Log Storage<a class="headerlink" href="#loki-log-storage" title="Permanent link">&para;</a></h3>
-<p><a href="https://grafana.com/oss/loki/">Loki</a> is configured to use MinIO for persistent log storage:</p>
+<p><a href="https://grafana.com/oss/loki/">Loki</a> is configured to use RustFS for persistent log storage:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">loki</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">storage</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">bucketNames</span><span class="p">:</span>
@@ -3527,59 +3753,85 @@ velero<span class="w"> </span>install<span class="w"> </span><span class="se">\<
 <span class="w">      </span><span class="nt">admin</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">loki</span>
 <span class="w">    </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">s3</span>
 <span class="w">    </span><span class="nt">s3</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;docker-host-ip&gt;:9000</span>
-<span class="w">      </span><span class="nt">region</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minio</span>
-<span class="w">      </span><span class="nt">secretAccessKey</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minioadmin</span>
-<span class="w">      </span><span class="nt">accessKeyId</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minioadmin</span>
+<span class="w">      </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;docker-host-ip&gt;:9080</span>
+<span class="w">      </span><span class="nt">region</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">us-east-1</span>
+<span class="w">      </span><span class="nt">accessKeyId</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;RUSTFS_LOKI_USER&gt;</span>
+<span class="w">      </span><span class="nt">secretAccessKey</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;RUSTFS_LOKI_PASSWORD&gt;</span>
 <span class="w">      </span><span class="nt">s3ForcePathStyle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">      </span><span class="nt">insecure</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
 <h3 id="tempo-tracing-backend">Tempo Tracing Backend<a class="headerlink" href="#tempo-tracing-backend" title="Permanent link">&para;</a></h3>
-<p><a href="https://grafana.com/oss/tempo/">Tempo</a> uses MinIO for storing distributed traces:</p>
+<p><a href="https://grafana.com/oss/tempo/">Tempo</a> uses RustFS for storing distributed traces:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">tempo</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">storage</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">trace</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">backend</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">s3</span>
 <span class="w">      </span><span class="nt">s3</span><span class="p">:</span>
-<span class="w">        </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;docker-host-ip&gt;:9000</span>
+<span class="w">        </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;docker-host-ip&gt;:9080</span>
 <span class="w">        </span><span class="nt">bucket</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">tempo</span>
-<span class="w">        </span><span class="nt">access_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minioadmin</span>
-<span class="w">        </span><span class="nt">secret_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">minioadmin</span>
+<span class="w">        </span><span class="nt">access_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;RUSTFS_TEMPO_USER&gt;</span>
+<span class="w">        </span><span class="nt">secret_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;RUSTFS_TEMPO_PASSWORD&gt;</span>
+<span class="w">        </span><span class="nt">forcepathstyle</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="w">        </span><span class="nt">insecure</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 </code></pre></div>
-<h3 id="victoria-metrics-long-term-storage">Victoria Metrics Long-term Storage<a class="headerlink" href="#victoria-metrics-long-term-storage" title="Permanent link">&para;</a></h3>
-<p><a href="https://victoriametrics.com/">Victoria Metrics</a> uses MinIO for long-term metrics storage:</p>
-<div class="highlight"><pre><span></span><code><span class="nt">vmstorage</span><span class="p">:</span>
-<span class="w">  </span><span class="nt">persistentVolume</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">  </span><span class="nt">extraArgs</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">storageDataPath</span><span class="p">:</span><span class="w"> </span><span class="s">"/storage"</span>
-<span class="w">    </span><span class="nt">retentionPeriod</span><span class="p">:</span><span class="w"> </span><span class="s">"3m"</span>
+<h3 id="thanos-mimir-cortex-long-term-metrics">Thanos / Mimir / Cortex Long-term Metrics<a class="headerlink" href="#thanos-mimir-cortex-long-term-metrics" title="Permanent link">&para;</a></h3>
+<p>These all use the Thanos <code>objstore</code> S3 client configuration (shown for Thanos; Mimir and Cortex use the equivalent
+<code>blocks_storage.s3</code> settings with their own bucket and credentials):</p>
+<div class="highlight"><pre><span></span><code><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">S3</span>
+<span class="nt">config</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">bucket</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">thanos</span>
+<span class="w">  </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;docker-host-ip&gt;:9080</span>
+<span class="w">  </span><span class="nt">access_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;RUSTFS_THANOS_USER&gt;</span>
+<span class="w">  </span><span class="nt">secret_key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;RUSTFS_THANOS_PASSWORD&gt;</span>
+<span class="w">  </span><span class="nt">insecure</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<h3 id="milvus-vector-database">Milvus Vector Database<a class="headerlink" href="#milvus-vector-database" title="Permanent link">&para;</a></h3>
+<p><a href="https://milvus.io/">Milvus</a> requires S3-compatible storage; disable the bundled MinIO and point it at RustFS:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">minio</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="nt">externalS3</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">  </span><span class="nt">host</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;docker-host-ip&gt;</span>
+<span class="w">  </span><span class="nt">port</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">9080</span>
+<span class="w">  </span><span class="nt">bucketName</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">milvus</span>
+<span class="w">  </span><span class="nt">accessKey</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;RUSTFS_MILVUS_USER&gt;</span>
+<span class="w">  </span><span class="nt">secretKey</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;RUSTFS_MILVUS_PASSWORD&gt;</span>
+<span class="w">  </span><span class="nt">useSSL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</code></pre></div>
+<h3 id="argo-workflows-artifacts">Argo Workflows Artifacts<a class="headerlink" href="#argo-workflows-artifacts" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nt">artifactRepository</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">s3</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">enabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
-<span class="w">    </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="s">"http://&lt;docker-host-ip&gt;:9000"</span>
-<span class="w">    </span><span class="nt">bucket</span><span class="p">:</span><span class="w"> </span><span class="s">"vm"</span>
-<span class="w">    </span><span class="nt">accessKey</span><span class="p">:</span><span class="w"> </span><span class="s">"minioadmin"</span>
-<span class="w">    </span><span class="nt">secretKey</span><span class="p">:</span><span class="w"> </span><span class="s">"minioadmin"</span>
-<span class="w">    </span><span class="nt">region</span><span class="p">:</span><span class="w"> </span><span class="s">"minio"</span>
+<span class="w">    </span><span class="nt">bucket</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">argoworkflows</span>
+<span class="w">    </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;docker-host-ip&gt;:9080</span>
+<span class="w">    </span><span class="nt">insecure</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="nt">accessKeySecret</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">argo-workflows-s3</span>
+<span class="w">      </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">accesskey</span>
+<span class="w">    </span><span class="nt">secretKeySecret</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">argo-workflows-s3</span>
+<span class="w">      </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">secretkey</span>
 </code></pre></div>
 <h2 id="reportportal-dependencies">ReportPortal Dependencies<a class="headerlink" href="#reportportal-dependencies" title="Permanent link">&para;</a></h2>
-<p>ReportPortal relies on MinIO for object storage. You can deploy MinIO manually as described earlier in this document or use a cloud-based alternative like AWS S3 or Azure Blob Storage.</p>
-<p>Example configuration for MinIO:</p>
+<p>ReportPortal relies on S3-compatible object storage. Use RustFS as described above or a cloud-based alternative such as
+AWS S3 or Azure Blob Storage:</p>
 <div class="highlight"><pre><span></span><code><span class="nt">reportportal</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">objectStorage</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;your-minio-endpoint&gt;</span>
-<span class="w">    </span><span class="nt">accessKey</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;your-access-key&gt;</span>
-<span class="w">    </span><span class="nt">secretKey</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;your-secret-key&gt;</span>
-<span class="w">    </span><span class="nt">bucket</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;your-bucket-name&gt;</span>
+<span class="w">    </span><span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">http://&lt;docker-host-ip&gt;:9080</span>
+<span class="w">    </span><span class="nt">accessKey</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;RUSTFS_REPORT_PORTAL_USER&gt;</span>
+<span class="w">    </span><span class="nt">secretKey</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;RUSTFS_REPORT_PORTAL_PASSWORD&gt;</span>
+<span class="w">    </span><span class="nt">bucket</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">reportportal</span>
 </code></pre></div>
 <h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="https://docs.min.io/">MinIO Documentation</a></li>
-<li><a href="https://velero.io/docs/main/contributions/minio/">Velero with MinIO</a></li>
+<li><a href="https://docs.rustfs.com/">RustFS Documentation</a></li>
+<li><a href="https://github.com/rustfs/cli">RustFS CLI (<code>rc</code>)</a></li>
+<li><a href="https://github.com/vmware-tanzu/velero-plugin-for-aws">Velero AWS plugin (S3-compatible)</a></li>
 <li><a href="https://grafana.com/docs/loki/latest/operations/storage/">Loki Storage</a></li>
 <li><a href="https://grafana.com/docs/tempo/latest/configuration/s3/">Tempo Storage</a></li>
-<li><a href="https://docs.victoriametrics.com/Single-server-VictoriaMetrics.html#storage">Victoria Metrics Storage</a></li>
+<li><a href="https://thanos.io/tip/thanos/storage.md/">Thanos Object Storage</a></li>
+<li><a href="https://grafana.com/docs/mimir/latest/configure/configure-object-storage-backend/">Mimir Object Storage</a></li>
+<li><a href="https://milvus.io/docs/deploy_s3.md">Milvus External S3</a></li>
+<li><a href="https://argo-workflows.readthedocs.io/en/latest/configure-artifact-repository/">Argo Workflows Artifact Repository</a></li>
 <li><a href="https://reportportal.io/docs/installation-steps/DeployWithKubernetes#install-the-chart-with-dependencies">ReportPortal Object Storage</a></li>
 </ul>
 
@@ -3602,7 +3854,7 @@ velero<span class="w"> </span>install<span class="w"> </span><span class="se">\<
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 22, 2026 14:35:07 UTC"><span class="timeago" datetime="2026-11-22T14:35:07+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 22, 2026 14:35:07 UTC">2026-11-22</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-timeago" title="November 30, 2026 19:08:59 UTC"><span class="timeago" datetime="2026-11-30T19:08:59+00:00" locale="en"></span></span><span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-iso_date" title="November 30, 2026 19:08:59 UTC">2026-11-30</span>
   </span>
 
     
