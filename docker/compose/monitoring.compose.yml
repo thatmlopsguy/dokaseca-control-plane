@@ -1,0 +1,84 @@
+## @section Monitoring
+## Metrics, dashboards and container log viewer
+##
+
+services:
+  ## @param dozzle Web-based Docker log viewer for real-time monitoring of container logs
+  ## - Exposes port 8085 for accessing the Dozzle dashboard
+  ## - Uses Docker socket for direct access to container logs
+  ## - Provides features like log filtering, searching, and live tailing
+  ##
+  dozzle:
+    image: amir20/dozzle:v11.4.3
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - dozzle-data:/data
+    ports:
+      - 8085:8080
+    environment:
+      - DOZZLE_HOSTNAME=doka-seca
+    profiles:
+      - infra
+      - monitoring
+    restart: unless-stopped
+    networks:
+      - kind
+
+  ## @param  prometheus Open-source monitoring and alerting toolkit for collecting and querying metrics
+  ## - Exposes port 9090 for Prometheus web UI and API
+  ## - Provides a powerful query language (PromQL) for analyzing metrics
+  ##
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ../prometheus:/etc/prometheus
+    profiles:
+      - optional
+      - monitoring
+    restart: unless-stopped
+    networks:
+      - kind
+
+  ## @param grafana Open-source analytics and monitoring platform for visualizing metrics collected by Prometheus
+  ## - Exposes port 3000 for Grafana web UI
+  ## - Configured to connect to Prometheus as a data source and load predefined dashboards
+  ##
+  grafana:
+    image: grafana/grafana:13.1
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_DASHBOARDS_MIN_REFRESH_INTERVAL: "5s"
+      GF_INSTALL_PLUGINS: victoriametrics-logs-datasource
+    volumes:
+      - ../grafana/provisioning/dashboards/dashboard.yaml:/etc/grafana/provisioning/dashboards/main.yaml
+      - ../grafana/provisioning/datasources:/etc/grafana/provisioning/datasources
+      - ../grafana/dashboards:/var/lib/grafana/dashboards
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      prometheus:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    profiles:
+      - optional
+      - monitoring
+    networks:
+      - kind
+
+volumes:
+  dozzle-data:
+  grafana-data:
+
+networks:
+  kind:

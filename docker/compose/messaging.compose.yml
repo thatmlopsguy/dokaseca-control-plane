@@ -1,0 +1,148 @@
+## @section Messaging
+## Key-value stores and message brokers
+##
+
+## @param x-logging Shared logging configuration (json-file driver with rotation)
+x-logging: &logging
+  driver: "json-file"
+  options:
+    max-size: 100m
+    max-file: "5"
+
+services:
+  ## @param redis In-memory data structure store used for caching, session management
+  ## and message brokering
+  ##
+  redis:
+    image: redis:8.10.3
+    container_name: redis
+    ports:
+      - "6379:6379"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_password}
+    command: redis-server --requirepass ${REDIS_PASSWORD:-redis_password}
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    profiles:
+      - infra
+      - messaging
+    networks:
+      - kind
+
+  redisinsight:
+    image: redislabs/redisinsight:3.8
+    container_name: redisinsight
+    ports:
+      - "5540:5540"
+    volumes:
+      - redis-insight:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    profiles:
+      - optional
+      - messaging
+    networks:
+      - kind
+
+  ## @param valkey In-memory data structure store used for caching, session management
+  ## and message brokering
+  ##
+  valkey:
+    image: valkey/valkey:9.2.0
+    container_name: valkey
+    ports:
+      - "6380:6379"
+    environment:
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:-valkey_password}
+    command: valkey-server --requirepass ${VALKEY_PASSWORD:-valkey_password}
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    profiles:
+      - infra
+      - messaging
+    networks:
+      - kind
+
+  valkey-admin:
+    image: valkey/valkey-admin:1.3.0
+    container_name: valkey-admin
+    ports:
+      - "6381:8080"
+    environment:
+      DEPLOYMENT_MODE: Web
+      VALKEY_ADMIN_PASSWORD: ${VALKEY_ADMIN_PASSWORD:-valkey_admin_password}
+      VALKEY_HOST: ${VALKEY_HOST:-valkey}
+      VALKEY_PORT: 6379
+      VALKEY_TLS: "false"
+      VALKEY_AUTH_TYPE: password
+      # --requirepass only configures the built-in "default" user
+      VALKEY_USERNAME: ${VALKEY_USERNAME:-default}
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:-valkey_password}
+    depends_on:
+      valkey:
+        condition: service_healthy
+    restart: unless-stopped
+    profiles:
+      - optional
+      - messaging
+    networks:
+      - kind
+
+  ## @param rabbitmq Asynchronous message broker for inter-service communication
+  ## - Includes optional plugins for dashboard, LDAP, shovel, etc.
+  ##
+  rabbitmq:
+    image: bitnamilegacy/rabbitmq:4.1.3-debian-12-r1
+    container_name: rabbitmq
+    logging:
+      <<: *logging
+    # ports:
+    ## Uncomment to expose AMQP protocol port
+    #   - "5672:5672"
+    ## Uncomment to expose RabbitMQ dashboard
+    #   - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-rabbitmq}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-rabbitmq_password}
+      RABBITMQ_MANAGEMENT_ALLOW_WEB_ACCESS: "true"
+      ## Block all procedures when free disk space is less than 50MB
+      ## Ref: https://www.rabbitmq.com/docs/disk-alarms
+      RABBITMQ_DISK_FREE_ABSOLUTE_LIMIT: 50MB
+      RABBITMQ_PLUGINS: >
+        rabbitmq_consistent_hash_exchange rabbitmq_management
+        rabbitmq_auth_backend_ldap rabbitmq_shovel rabbitmq_shovel_management
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 30s
+      timeout: 30s
+      retries: 5
+      start_period: 60s
+    restart: always
+    profiles:
+      - optional # Messaging is optional for now
+      - messaging
+    networks:
+      - kind
+
+volumes:
+  redis-data:
+  redis-insight:
+  valkey-data:
+  valkey-admin-data:
+
+networks:
+  kind:

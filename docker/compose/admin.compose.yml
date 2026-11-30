@@ -1,0 +1,111 @@
+## @section Administration tools
+## Docker management UIs and infrastructure automation
+##
+
+services:
+  ## @param portainer Web-based Docker management UI for monitoring and managing containers, images, volumes, and networks
+  ## - Exposes port 9000 for accessing the Portainer dashboard
+  ## - Uses Docker socket for direct communication with the Docker daemon
+  ## https://docs.portainer.io/start/install-ce/server/docker/linux#docker-compose
+  portainer:
+    container_name: portainer
+    image: portainer/portainer-ce:2.45.3
+    command: -H unix:///var/run/docker.sock
+    ports:
+      - "9002:9000"
+    environment:
+      - ADMIN_USERNAME=${PORTAINER_ADMIN_USERNAME:-admin}
+      - ADMIN_PASSWORD=${PORTAINER_ADMIN_PASSWORD:-admin_password}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer-data:/data
+    restart: unless-stopped
+    profiles:
+      #- admin
+      - optional
+    networks:
+      - kind
+
+  ## @param  dockhand Web-based Docker management UI focused on container lifecycle management and monitoring
+  ## - Exposes port 3001 for accessing the Dockhand dashboard
+  ## - Uses Docker socket for direct communication with the Docker daemon
+  ## - Provides features like container logs, stats, and terminal access
+  ##
+  dockhand:
+    image: fnsys/dockhand:1c95532f
+    container_name: dockhand
+    restart: unless-stopped
+    environment:
+      - DATABASE_URL=${DATABASE_URL:-postgres://dockhand_user:dockhand_password@postgres:5432/dockhand}
+    ports:
+      - "3001:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - dockhand-data:/app/data
+    profiles:
+      - admin
+      - infra
+    networks:
+      - kind
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+
+  ## @param maintenant Lightweight web-based system monitoring and management tool
+  ## - Exposes port 8071 for accessing the Maintenant dashboard
+  ## - Runs in a read-only container with restricted privileges
+  ## - Uses tmpfs for temporary storage and mounts necessary host files for monitoring
+  ## - Stores persistent data in a dedicated volume
+  ## - Provides system information, process monitoring, and container management
+  maintenant:
+    image: ghcr.io/kolapsis/maintenant:1.13.0
+    ports:
+      - "8071:8080"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:noexec,nosuid,size=64m
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /proc:/host/proc:ro
+      - /etc/os-release:/host/etc/os-release:ro
+      - maintenant-data:/data
+    environment:
+      MAINTENANT_ADDR: "0.0.0.0:8080"
+      MAINTENANT_DB: "/data/maintenant.db"
+    restart: unless-stopped
+    profiles:
+      - admin
+      - infra
+    networks:
+      - kind
+
+  ## @param atlantis Terraform pull request automation tool for infrastructure as code management
+  ## - Listens for GitHub webhooks to trigger Terraform plan/apply workflows
+  ## - Exposes port 4141 for webhook communication
+  ## - Requires GitHub user and token for authentication and repository access
+  ## See also Terrapod https://github.com/mattrobinsonsre/terrapod
+  ##
+  atlantis:
+    image: runatlantis/atlantis:v0.50.0
+    container_name: atlantis
+    ports:
+      - "4141:4141"
+    environment:
+      - ATLANTIS_GH_USER=atlantis
+      - ATLANTIS_GH_TOKEN
+    profiles:
+      - optional
+    restart: unless-stopped
+    networks:
+      - kind
+
+volumes:
+  portainer-data:
+  dockhand-data:
+  maintenant-data:
+
+networks:
+  kind:

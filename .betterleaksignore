@@ -11,3 +11,9 @@ f62fb5d04a592c3ed7bf6f1f3b1f4e0f9e51dd7829030f8c776b31b811d1711b
 f302b458148507aee2f572dc4e9a030597e77246f4966bcad003660890d705d8
 # docker-compose.yml - valkey --requirepass lab default
 69c09d97436506ae55ac78580d2e53b8ad1d6babde4e3ce50755ab28c200651b
+# docker/compose/admin.compose.yml - dockhand DATABASE_URL lab default
+81d9edd62319914ed6d7fd6be2b34b43d24c13848eef93a4685808abfecad588
+# docker/compose/messaging.compose.yml - redis --requirepass lab default
+cb1d9d2f4d619142f9cad25bbb880883a49232f24c3aa6671da8d172b426fa6f
+# docker/compose/databases.compose.yml - mongo-express ME_CONFIG_MONGODB_URL lab default
+4e6e6cd669ba8895c23dee6e74d8337c71a8e66930533fd59211e9ba3f1e5759

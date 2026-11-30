@@ -1,0 +1,38 @@
+## @section Identity and access management
+##
+
+services:
+  ## @param keycloak Open-source identity and access management server
+  ## - Provides authentication and authorization for Doka Seca services
+  ## - Supports multiple protocols (OAuth2, OpenID Connect, SAML)
+  ##
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8
+    container_name: keycloak
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: ${KC_DB_USERNAME:-keycloak_user}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD:-keycloak_password}
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_STRICT: false
+      KC_HTTP_ENABLED: true
+      KC_HEALTH_ENABLED: true
+      KC_METRICS_ENABLED: true
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin_password}
+    ports:
+      - "8080:8080"
+      - "8443:8443"
+    command: start-dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+    profiles:
+      - infra
+    networks:
+      - kind
+
+networks:
+  kind:

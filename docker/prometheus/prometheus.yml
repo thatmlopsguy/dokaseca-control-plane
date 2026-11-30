@@ -15,6 +15,8 @@ scrape_configs:
       - targets: ['keycloak:9000']
 
   - job_name: openbao
-    metrics_path: /metrics
+    metrics_path: /v1/sys/metrics
+    params:
+      format: ['prometheus']
     static_configs:
-      - targets: ['openbao:8201']
+      - targets: ['openbao:8200']

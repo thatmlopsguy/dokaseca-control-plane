@@ -1,0 +1,53 @@
+## @section Object storage
+##
+
+services:
+  ## @param rustfs Object storage server compatible with Amazon S3
+  ## - Provides S3 API for storing artifacts, logs, and other large files
+  ## - Includes a web console for management and monitoring
+  ## - Configurable via environment variables for access keys and CORS settings
+  ## - Healthcheck ensures the service is running and accessible
+  ## - Exposes ports 9080 (S3 API) and 9081 (Console)
+  ## - Uses volumes for persistent data storage
+  ## - Profiles: infra, storage
+  ## - Networks: kind
+  rustfs:
+    image: rustfs/rustfs:1.0.6
+    container_name: rustfs
+    ports:
+      - "9080:9000" # S3 API port
+      - "9081:9001" # Console port
+    environment:
+      - RUSTFS_ADDRESS=0.0.0.0:9000
+      - RUSTFS_CONSOLE_ADDRESS=0.0.0.0:9001
+      - RUSTFS_CONSOLE_ENABLE=true
+      - RUSTFS_CORS_ALLOWED_ORIGINS=*
+      - RUSTFS_CONSOLE_CORS_ALLOWED_ORIGINS=*
+      - RUSTFS_ACCESS_KEY=${RUSTFS_ACCESS_KEY:-rustfsadmin}
+      - RUSTFS_SECRET_KEY=${RUSTFS_SECRET_KEY:-rustfssecret}
+      - RUSTFS_OBS_LOGGER_LEVEL=info
+    volumes:
+      - rustfs-data:/data
+    healthcheck:
+      test: [
+          "CMD",
+          "sh",
+          "-c",
+          "curl -f http://127.0.0.1:9000/health && curl -f
+          http://127.0.0.1:9001/rustfs/console/health",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    profiles:
+      - infra
+      - storage
+    networks:
+      - kind
+
+volumes:
+  rustfs-data:
+
+networks:
+  kind:

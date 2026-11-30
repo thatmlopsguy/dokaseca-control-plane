@@ -1,0 +1,210 @@
+## @section Databases
+## Relational, document and analytical databases with their admin UIs
+##
+
+## @param x-logging Shared logging configuration (json-file driver with rotation)
+x-logging: &logging
+  driver: "json-file"
+  options:
+    max-size: 100m
+    max-file: "5"
+
+services:
+  ## @param postgres Relational database server for structured data storage
+  ## - Uses official PostgreSQL image with version 18
+  ## - Exposes default PostgreSQL port 5432 for internal communication
+  ## - Includes healthcheck to ensure database is ready before dependent services start
+  ##
+  postgres:
+    image: postgres:18.7
+    container_name: postgres
+    logging:
+      <<: *logging
+    shm_size: "512m"
+    environment:
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-postgres_password}
+      POSTGRES_USER: ${PG_USER:-postgres}
+    ## Uncomment to expose PostgreSQL externally
+    # ports:
+    #   - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ../postgres/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    profiles:
+      - infra
+      - database
+    networks:
+      - kind
+
+  # pgdog:
+  # https://docs.pgdog.dev/installation/
+  #
+  # pgbouncer:
+  #   image: pgbouncer/pgbouncer:1.25
+  #   container_name: pgbouncer
+  #   ports:
+  #     - "6432:6432"
+  #   environment:
+  #     DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+  #     POOL_MODE: transaction
+  #     MAX_CLIENT_CONN: 1000
+  #     DEFAULT_POOL_SIZE: 20
+  #     MIN_POOL_SIZE: 5
+  #     RESERVE_POOL_SIZE: 5
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - kind
+  #   restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:9.19.0
+    container_name: pgadmin
+    ports:
+      - "5050:80"
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@admin.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-admin}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    profiles:
+      - optional
+      - database
+    networks:
+      - kind
+
+  ## MySQL/MariaDB database for services that require relational storage with MySQL compatibility
+  ## - Exposes default MySQL port 3306 for internal communication
+  ## - Includes healthcheck to ensure MySQL is ready before dependent services start
+  ##
+  mysql:
+    image: mysql:8.0.46-debian
+    container_name: mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-mysql_root_password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-devlake}
+      MYSQL_USER: ${MYSQL_USER:-devlake_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-devlake_password}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../mysql/init:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+    profiles:
+      # - infra
+      - database
+    networks:
+      - kind
+
+  ## MongoDB NoSQL database for services that require flexible schema or document storage
+  ## - Exposes default MongoDB port 27017 for internal communication
+  ## - Includes Mongo Express web UI for database management and monitoring
+  ##
+  mongodb:
+    image: mongo:9.0.2-noble
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-mongo}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-mongo}
+    volumes:
+      - mongodb-data:/data/db
+    restart: unless-stopped
+    profiles:
+      - database
+    networks:
+      - kind
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: mongo-express
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_SERVER: mongodb
+      ME_CONFIG_MONGODB_ADMINUSERNAME: ${MONGO_INITDB_ROOT_USERNAME:-mongo}
+      ME_CONFIG_MONGODB_ADMINPASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-mongo}
+      ME_CONFIG_MONGODB_ENABLE_ADMIN: "true"
+      ME_CONFIG_MONGODB_URL:
+        "mongodb://${MONGO_INITDB_ROOT_USERNAME:-mongo}:${MONGO_\
+        INITDB_ROOT_PASSWORD:-mongo}@mongodb:27017/"
+      ME_CONFIG_MONGODB_AUTH_DATABASE: "admin"
+      ME_CONFIG_MONGODB_PORT: 27017
+      ME_CONFIG_BASICAUTH: true
+      ME_CONFIG_BASICAUTH_USERNAME: ${ME_WEB_USERNAME:-admin}
+      ME_CONFIG_BASICAUTH_PASSWORD: ${ME_WEB_PASSWORD:-password}
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+    profiles:
+      - database
+    networks:
+      - kind
+
+  ## @param clickhouse Columnar database for analytics and time-series data storage
+  ## - Exposes HTTP interface on port 8123 and native client interface on port 9000 for internal communication
+  ## - Includes healthcheck to ensure ClickHouse is ready before dependent services start
+  ##
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.10.4.207
+    container_name: clickhouse
+    ports:
+      - "8123:8123" # HTTP interface
+      - "9009:9000" # Native client interface
+    environment:
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-clickhouse_password}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+      - clickhouse-logs:/var/log/clickhouse-server
+      - ../clickhouse/init:/docker-entrypoint-initdb.d
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --query 'SELECT 1'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+    restart: always
+    profiles:
+      # - infra
+      - database
+    networks:
+      - kind
+
+volumes:
+  postgres-data:
+  pgadmin-data:
+  mysql-data:
+  mongodb-data:
+  clickhouse-data:
+  clickhouse-logs:
+
+networks:
+  kind:

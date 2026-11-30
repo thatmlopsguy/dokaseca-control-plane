@@ -31,7 +31,9 @@ updates:
     cooldown:
       default-days: 7
   - package-ecosystem: "docker-compose"
-    directory: "/"
+    directories:
+      - "/"
+      - "/docker/compose"
     schedule:
       interval: monthly
     groups:
