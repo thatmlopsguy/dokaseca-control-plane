@@ -36,7 +36,7 @@ services:
       - kind
 
   redisinsight:
-    image: redislabs/redisinsight:3.8
+    image: redislabs/redisinsight:3.10
     container_name: redisinsight
     ports:
       - "5540:5540"
