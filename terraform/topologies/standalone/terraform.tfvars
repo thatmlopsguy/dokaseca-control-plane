@@ -272,10 +272,12 @@ addons = {
   enable_llmkube           = false # TODO
   enable_kubeai            = false # TODO see https://www.kubeai.org/
   # agentic ai
-  enable_openshell    = false # TODO see https://github.com/ai-openshell
-  enable_kagent       = false # TODO see https://kagent.dev/
-  enable_goose        = false # TODO see https://goose-docs.ai/
-  enable_agentgateway = false # TODO see https://github.com/agentgateway/agentgateway
+  enable_agent_sandbox   = false # TODO see https://github.com/kubernetes-sigs/agent-sandbox
+  enable_openshell       = false # TODO see https://github.com/ai-openshell
+  enable_agent_substrate = false # TODO see https://github.com/agent-substrate/substrate
+  enable_kagent          = false # TODO see https://kagent.dev/
+  enable_goose           = false # TODO see https://goose-docs.ai/
+  enable_agentgateway    = false # TODO see https://github.com/agentgateway/agentgateway
   # analytics
   enable_flink_operator = false # TODO
   enable_superset       = false # TODO

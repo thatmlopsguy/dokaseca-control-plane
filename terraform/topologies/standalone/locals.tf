@@ -273,6 +273,13 @@ locals {
     enable_llmkube           = try(var.addons.enable_llmkube, false) # TODO see https://llmkube.com/
     enable_kubeai            = try(var.addons.enable_kubeai, false)  # TODO see https://www.kubeai.org/
     enable_kagenti           = try(var.addons.enable_kagenti, false) # TODO see https://github.com/kagenti/kagenti
+    # agentic ai
+    enable_agent_sandbox   = try(var.addons.enable_agent_sandbox, false)   # TODO see https://github.com/kubernetes-sigs/agent-sandbox
+    enable_openshell       = try(var.addons.enable_openshell, false)       # TODO see https://github.com/ai-openshell
+    enable_agent_substrate = try(var.addons.enable_agent_substrate, false) # TODO see https://github.com/agent-substrate/substrate
+    enable_kagent          = try(var.addons.enable_kagent, false)          # TODO see https://kagent.dev/
+    enable_goose           = try(var.addons.enable_goose, false)           # TODO see https://goose-docs.ai/
+    enable_agentgateway    = try(var.addons.enable_agentgateway, false)    # TODO see https://github.com/agentgateway/agentgateway
     # analytics
     enable_flink_operator = try(var.addons.enable_flink_operator, false) # TODO
     enable_superset       = try(var.addons.enable_superset, false)       # TODO
