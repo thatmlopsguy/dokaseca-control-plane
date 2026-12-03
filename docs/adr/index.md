@@ -4,15 +4,19 @@ This directory contains Architecture Decision Records (ADRs) for the DoKa Seca p
 
 ## What are ADRs?
 
-Architecture Decision Records are short text documents that capture an important architectural decision made along with its context and consequences. They help teams understand why certain decisions were made and provide historical context for future changes.
+Architecture Decision Records are short text documents that capture an important architectural decision made along with
+its context and consequences. They help teams understand why certain decisions were made and provide historical context
+for future changes.
 
 ## ADR Index
 
-- [Use Architecture Decision Records](001-use-architecture-decision-records.md)
-- [External Secrets Operator Multi-tenancy](002-external-secrets-operator-multi-tenancy.md)
-- [ArgoCD Hub and Spoke Configuration](003-argocd-hub-and-spoke-configuration.md)
-- [Use ArgoCD, vCluster, and GitHub Actions for Preview Environments](004-preview-env-argocd-vcluster.md)
-- [Use kube-green for Energy Optimization with ArgoCD Sync Windows](005-kubegreen-energy-optimization.md)
+| ADR | Title                                                                                                   | Status   |
+|-----|---------------------------------------------------------------------------------------------------------|----------|
+| 001 | [Use Architecture Decision Records](001-use-architecture-decision-records.md)                           | Accepted |
+| 002 | [External Secrets Operator Multi-tenancy](002-external-secrets-operator-multi-tenancy.md)               | Proposed |
+| 003 | [ArgoCD Hub and Spoke Configuration](003-argocd-hub-and-spoke-configuration.md)                         | Accepted |
+| 004 | [Use ArgoCD, vCluster, and GitHub Actions for Preview Environments](004-preview-env-argocd-vcluster.md) | Proposed |
+| 005 | [Use kube-green for Energy Optimization with ArgoCD Sync Windows](005-kubegreen-energy-optimization.md) | Proposed |
 
 ## ADR Template
 
