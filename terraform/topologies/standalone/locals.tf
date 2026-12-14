@@ -275,6 +275,7 @@ locals {
     enable_kagenti           = try(var.addons.enable_kagenti, false) # TODO see https://github.com/kagenti/kagenti
     # agentic ai
     enable_gateway_api_inference = try(var.addons.enable_gateway_api_inference, false) # TODO see https://gateway-api-inference-extension.sigs.k8s.io/
+    enable_kinference            = try(var.addons.enable_kinference, false)            # TODO see https://kinference.ai/
     enable_agent_sandbox         = try(var.addons.enable_agent_sandbox, false)         # TODO see https://github.com/kubernetes-sigs/agent-sandbox
     enable_openshell             = try(var.addons.enable_openshell, false)             # TODO see https://github.com/ai-openshell
     enable_agent_substrate       = try(var.addons.enable_agent_substrate, false)       # TODO see https://github.com/agent-substrate/substrate

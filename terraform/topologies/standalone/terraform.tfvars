@@ -273,6 +273,7 @@ addons = {
   enable_kubeai            = false # TODO see https://www.kubeai.org/
   # agentic ai
   enable_gateway_api_inference = false
+  enable_kinference            = false # TODO see https://kinference.ai/
   enable_agent_sandbox         = false # TODO see https://github.com/kubernetes-sigs/agent-sandbox
   enable_openshell             = false # TODO see https://github.com/ai-openshell
   enable_agent_substrate       = false # TODO see https://github.com/agent-substrate/substrate
