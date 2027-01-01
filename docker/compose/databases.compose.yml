@@ -16,7 +16,7 @@ services:
   ## - Includes healthcheck to ensure database is ready before dependent services start
   ##
   postgres:
-    image: postgres:18.7
+    image: postgres:19.0
     container_name: postgres
     logging:
       <<: *logging
@@ -65,7 +65,7 @@ services:
   #   restart: unless-stopped
 
   pgadmin:
-    image: dpage/pgadmin4:9.19.0
+    image: dpage/pgadmin4:9.20.0
     container_name: pgadmin
     ports:
       - "5050:80"
@@ -169,7 +169,7 @@ services:
   ## - Includes healthcheck to ensure ClickHouse is ready before dependent services start
   ##
   clickhouse:
-    image: clickhouse/clickhouse-server:26.10.11.12
+    image: clickhouse/clickhouse-server:26.12.7.8
     container_name: clickhouse
     ports:
       - "8123:8123" # HTTP interface
